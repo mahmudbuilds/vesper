@@ -1,9 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Shield, EyeOff, Command, Sparkles, CheckCircle2, Lock } from 'lucide-react';
+import { Cpu, Layers, Command, Sparkles, Lock } from 'lucide-react';
 
-export const Undetectability: React.FC = () => {
-  // Screen Share Slider State
+export const Architecture: React.FC = () => {
+  // Split View Slider State
   const [sliderPct, setSliderPct] = useState(50);
   const sliderRef = useRef<HTMLDivElement>(null);
   const isDraggingRef = useRef(false);
@@ -83,7 +83,7 @@ export const Undetectability: React.FC = () => {
   }, []);
 
   return (
-    <section id="undetectability" className="py-24 max-w-6xl mx-auto px-4 sm:px-6 bg-white overflow-hidden">
+    <section id="architecture" className="py-24 max-w-6xl mx-auto px-4 sm:px-6 bg-white overflow-hidden">
       {/* Title & Subtitle */}
       <motion.div
         initial={{ opacity: 0, y: 30 }}
@@ -94,19 +94,19 @@ export const Undetectability: React.FC = () => {
       >
         <span className="text-xs font-bold uppercase tracking-wider text-emerald-600 mb-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200">
           <Lock className="size-3 text-emerald-600" />
-          Kernel-Level Stealth Architecture
+          Performance & Motion Architecture
         </span>
         <h2 className="text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-[#19191D] mt-2">
-          Undetectable in every way
+          Engineered for 60 FPS responsiveness
         </h2>
         <p className="mt-3 text-base sm:text-lg text-gray-500 font-sans">
-          Kernel-level graphics compositing designed so you can code with complete peace of mind.
+          GPU-composited spring physics, split-view layout comparison, and keyboard-driven spatial controls.
         </p>
       </motion.div>
 
       {/* 3 Bento Cards with Slide-in Entrance */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {/* Card 1: Zero Browser Injection / Proctor Safe - Slides in from Left */}
+        {/* Card 1: GPU Compositor & State Persistence Guarantees */}
         <motion.div
           initial={{ opacity: 0, x: -50 }}
           whileInView={{ opacity: 1, x: 0 }}
@@ -115,18 +115,18 @@ export const Undetectability: React.FC = () => {
           className="flex flex-col"
         >
           <div className="card-styles p-5 flex flex-col justify-between min-h-[340px] relative overflow-hidden group">
-            {/* Inner Security Table with Laser Scanner */}
+            {/* Inner Performance Matrix with Laser Scanner */}
             <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 relative overflow-hidden">
               {/* Dynamic Laser Scanning Line */}
               <div className="absolute left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_8px_#10B981] pointer-events-none animate-laser z-10" />
 
               <div className="flex items-center justify-between pb-3 border-b border-gray-100 relative z-20">
                 <span className="text-xs font-semibold text-gray-900">
-                  Sandbox Isolation <span className="text-gray-400 font-normal">(4/4)</span>
+                  Frame Budget Checks <span className="text-gray-400 font-normal">(4/4)</span>
                 </span>
                 <div className="flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-1 text-[10px] font-medium text-emerald-700">
-                  <Shield className="size-3.5 text-emerald-500" />
-                  <span>Zero Detection</span>
+                  <Cpu className="size-3.5 text-emerald-500" />
+                  <span>60 FPS Locked</span>
                 </div>
               </div>
 
@@ -134,56 +134,56 @@ export const Undetectability: React.FC = () => {
                 <div className="flex items-center justify-between hover:bg-gray-50 p-1 rounded-md transition-colors">
                   <div className="flex items-center gap-2">
                     <span className="size-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span className="font-medium text-gray-800 text-xs">No Browser Extensions</span>
+                    <span className="font-medium text-gray-800 text-xs">GPU Transform & Opacity</span>
                   </div>
-                  <span className="text-gray-400 text-[10px]">Native C++</span>
+                  <span className="text-gray-400 text-[10px]">Zero Reflow</span>
                 </div>
 
                 <div className="flex items-center justify-between hover:bg-gray-50 p-1 rounded-md transition-colors">
                   <div className="flex items-center gap-2">
                     <span className="size-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span className="font-medium text-gray-800 text-xs">Zero DOM Modifications</span>
+                    <span className="font-medium text-gray-800 text-xs">Spring Damping Physics</span>
                   </div>
-                  <span className="text-gray-400 text-[10px]">Isolated</span>
+                  <span className="text-gray-400 text-[10px]">Motion</span>
                 </div>
 
                 <div className="flex items-center justify-between hover:bg-gray-50 p-1 rounded-md transition-colors">
                   <div className="flex items-center gap-2">
                     <span className="size-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span className="font-medium text-gray-800 text-xs">CoderPad & HackerRank Safe</span>
+                    <span className="font-medium text-gray-800 text-xs">Local-First State Sync</span>
+                  </div>
+                  <span className="text-gray-400 text-[10px]">Instant Hydrate</span>
+                </div>
+
+                <div className="flex items-center justify-between hover:bg-gray-50 p-1 rounded-md transition-colors">
+                  <div className="flex items-center gap-2">
+                    <span className="size-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span className="font-medium text-gray-800 text-xs">Zero Layout Shift (CLS)</span>
                   </div>
                   <span className="text-gray-400 text-[10px]">Verified</span>
-                </div>
-
-                <div className="flex items-center justify-between hover:bg-gray-50 p-1 rounded-md transition-colors">
-                  <div className="flex items-center gap-2">
-                    <span className="size-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span className="font-medium text-gray-800 text-xs">Honorlock & ProctorU Proof</span>
-                  </div>
-                  <span className="text-gray-400 text-[10px]">Encrypted RAM</span>
                 </div>
               </div>
             </div>
 
-            {/* Bottom Vesper Stealth Toggle Bar */}
+            {/* Bottom Engine Bar */}
             <div className="mt-4 rounded-xl bg-gray-100 p-2.5 flex items-center justify-between text-xs text-gray-600 font-sans">
               <span className="flex items-center gap-2 font-medium">
                 <span className="size-4 rounded-full bg-blue-600 flex items-center justify-center text-white text-[8px]">
                   ✦
                 </span>
-                Vesper Stealth Kernel
+                Vesper Motion Engine
               </span>
-              <EyeOff className="size-4 text-gray-400" />
+              <Layers className="size-4 text-gray-400" />
             </div>
           </div>
 
           <p className="mt-4 text-sm text-gray-600 leading-relaxed font-sans text-left">
-            <strong className="text-gray-900 font-medium">Zero browser injection.</strong> Vesper never runs
-            as an extension and modifies zero webpage DOM nodes, bypassing all automated proctoring software.
+            <strong className="text-gray-900 font-medium">Hardware-accelerated compositing.</strong> Every
+            transition animates strictly on GPU transform and opacity layers to hold a steady 60 FPS frame budget.
           </p>
         </motion.div>
 
-        {/* Card 2: Interactive Screen Share Slider - Slides in from Center */}
+        {/* Card 2: Interactive Layer Comparison Slider */}
         <motion.div
           initial={{ opacity: 0, y: 50, scale: 0.95 }}
           whileInView={{ opacity: 1, y: 0, scale: 1 }}
@@ -192,7 +192,7 @@ export const Undetectability: React.FC = () => {
           className="flex flex-col"
         >
           <div className="card-styles p-4 flex flex-col justify-between min-h-[340px] relative overflow-hidden">
-            {/* Draggable Container with Before/After Screen Share View */}
+            {/* Draggable Container with Before/After Workspace Layer View */}
             <div
               id="slider-container"
               ref={sliderRef}
@@ -200,11 +200,11 @@ export const Undetectability: React.FC = () => {
               onTouchStart={handleTouchStart}
               className="relative rounded-xl overflow-hidden h-56 bg-[#181A20] border border-gray-200 select-none cursor-ew-resize group touch-none"
             >
-              {/* Base View: Clean IDE (Visible to Interviewer) */}
+              {/* Base View: Distraction-Free Editor */}
               <div className="absolute inset-0 w-full h-full p-4 font-mono text-[10px] text-zinc-300 bg-[#16171D]">
                 <div className="text-zinc-500 mb-2 font-sans text-[11px] pb-1 border-b border-white/10 flex items-center justify-between">
-                  <span>Interviewer Screen Share View</span>
-                  <span className="text-emerald-400 text-[9px] font-medium">100% Clean</span>
+                  <span>Focused Editor Buffer</span>
+                  <span className="text-emerald-400 text-[9px] font-medium">Zero Clutter</span>
                 </div>
                 <div className="text-purple-400">
                   class <span className="text-yellow-300">LRUCache</span>:
@@ -220,14 +220,14 @@ export const Undetectability: React.FC = () => {
                 </div>
                 <div className="pl-8">
                   &nbsp;&nbsp;&nbsp;&nbsp;
-                  <span className="text-zinc-500"># Candidate typing here...</span>
+                  <span className="text-zinc-500"># Active local buffer...</span>
                 </div>
               </div>
               <span className="absolute top-2 right-2 px-2 py-0.5 rounded bg-gray-800 text-white text-[9px] font-sans font-semibold z-10 shadow-sm">
-                Invisible to interviewer
+                Editor Only
               </span>
 
-              {/* Foreground View: Vesper Private Overlay (Visible to Candidate) */}
+              {/* Foreground View: Workspace + Floating Command HUD */}
               <div
                 id="slider-foreground"
                 className="absolute inset-0 overflow-hidden bg-[#16171D]"
@@ -235,7 +235,7 @@ export const Undetectability: React.FC = () => {
               >
                 <div className="absolute inset-0 w-[200%] h-full p-4 font-mono text-[10px] text-zinc-300">
                   <div className="text-zinc-500 mb-2 font-sans text-[11px] pb-1 border-b border-white/10">
-                    Candidate Screen (With Vesper)
+                    Workspace + Command HUD
                   </div>
                   <div className="text-purple-400">
                     class <span className="text-yellow-300">LRUCache</span>:
@@ -251,26 +251,26 @@ export const Undetectability: React.FC = () => {
                   </div>
                   <div className="pl-8">
                     &nbsp;&nbsp;&nbsp;&nbsp;
-                    <span className="text-zinc-500"># Candidate typing here...</span>
+                    <span className="text-zinc-500"># Active local buffer...</span>
                   </div>
                 </div>
 
-                {/* Neon Border Frame */}
+                {/* Highlight Border Frame */}
                 <div className="absolute inset-1 rounded-xl border-2 border-[#00FF26] pointer-events-none z-20 shadow-[inset_0_0_12px_rgba(0,255,38,0.2)]"></div>
                 <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-gray-800 text-white text-[9px] font-sans font-semibold z-20 shadow-sm">
-                  Visible to you
+                  Command HUD
                 </span>
 
-                {/* Floating AI Response Card on Top */}
+                {/* Floating Context Card on Top */}
                 <div className="absolute top-10 left-3 right-3 rounded-xl bg-black/90 p-3 shadow-xl border border-blue-500/40 text-gray-200 text-[10px] font-sans z-10 backdrop-blur-md">
                   <div className="flex items-center justify-between font-semibold text-blue-400 pb-1 border-b border-white/10">
                     <span className="flex items-center gap-1">
-                      <Sparkles className="size-3 text-blue-400" /> Vesper Hint
+                      <Sparkles className="size-3 text-blue-400" /> Command Note
                     </span>
-                    <span className="text-[9px] text-emerald-400">O(1) Guarantee</span>
+                    <span className="text-[9px] text-emerald-400">O(1) Lookup</span>
                   </div>
                   <p className="mt-1 text-[10px] leading-relaxed text-zinc-300 font-mono">
-                    Move node to head on get/put. If len &gt; cap, evict tail.prev and remove from hash map.
+                    Promote node to head on get/put. Evict tail.prev when len &gt; cap and prune map key.
                   </p>
                 </div>
               </div>
@@ -293,7 +293,7 @@ export const Undetectability: React.FC = () => {
                 onClick={() => setSliderPct(0)}
                 className={`flex-1 py-1 px-1 rounded-lg transition-all cursor-pointer ${sliderPct <= 10 ? 'bg-white shadow-xs font-semibold text-gray-900' : 'text-gray-500 hover:text-gray-800'}`}
               >
-                Clean Screen
+                Editor Only
               </button>
               <button
                 onClick={() => setSliderPct(50)}
@@ -305,18 +305,18 @@ export const Undetectability: React.FC = () => {
                 onClick={() => setSliderPct(100)}
                 className={`flex-1 py-1 px-1 rounded-lg transition-all cursor-pointer ${sliderPct >= 90 ? 'bg-white shadow-xs font-semibold text-gray-900' : 'text-gray-500 hover:text-gray-800'}`}
               >
-                Vesper Screen
+                Command HUD
               </button>
             </div>
           </div>
 
           <p className="mt-4 text-sm text-gray-600 leading-relaxed font-sans text-left">
-            <strong className="text-gray-900 font-medium">Invisible to screen share.</strong> Direct GPU
-            compositor hooks ensure Vesper never appears in Zoom, Google Meet, Teams, or Tuple recordings.
+            <strong className="text-gray-900 font-medium">Instant layer switching.</strong> Toggle between a
+            distraction-free editor buffer and a translucent floating command surface with zero layout jitter.
           </p>
         </motion.div>
 
-        {/* Card 3: Moveable HUD with Tactile Keyboard Controls - Slides in from Right */}
+        {/* Card 3: Moveable HUD with Tactile Keyboard Controls */}
         <motion.div
           initial={{ opacity: 0, x: 50 }}
           whileInView={{ opacity: 1, x: 0 }}
@@ -329,10 +329,10 @@ export const Undetectability: React.FC = () => {
             <div className="relative h-48 rounded-xl overflow-hidden border border-gray-200 shadow-inner bg-gradient-to-br from-[#1c2230] to-[#0f1118]">
               <div className="absolute top-2 left-2 flex items-center gap-1.5 text-[9px] text-white/50 font-mono">
                 <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span>Webcam Eye-Line Alignment</span>
+                <span>Keyboard-Driven Spatial Canvas</span>
               </div>
 
-              {/* Moveable AI Response Window */}
+              {/* Moveable Floating Panel */}
               <div
                 id="hud-mover-box"
                 className="absolute w-44 rounded-xl bg-black/75 backdrop-blur-md border border-blue-400/30 p-2.5 text-white text-[9px] shadow-2xl transition-all duration-300 ease-out"
@@ -340,7 +340,7 @@ export const Undetectability: React.FC = () => {
               >
                 <div className="flex items-center gap-1 font-semibold text-[9px] text-blue-300 mb-1">
                   <Sparkles className="size-3 text-blue-400" />
-                  <span>Vesper Active HUD</span>
+                  <span>Vesper Command HUD</span>
                 </div>
                 <div className="h-1.5 w-full bg-blue-400/50 rounded-full mb-1"></div>
                 <div className="h-1.5 w-3/4 bg-white/40 rounded-full"></div>
@@ -404,8 +404,8 @@ export const Undetectability: React.FC = () => {
           </div>
 
           <p className="mt-4 text-sm text-gray-600 leading-relaxed font-sans text-left">
-            <strong className="text-gray-900 font-medium">Follows your eye gaze.</strong> Reposition the
-            transparent HUD right below your camera so your eye contact remains 100% steady and confident.
+            <strong className="text-gray-900 font-medium">Keyboard-first spatial control.</strong> Reposition
+            floating panels anywhere on your canvas using arrow keys with smooth spring-interpolated coordinates.
           </p>
         </motion.div>
       </div>

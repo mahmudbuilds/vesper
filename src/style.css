@@ -10,11 +10,11 @@
 }
 
 /* Luminous Sky Gradient for Hero */
-.cluely-hero-gradient {
+.vesper-hero-gradient {
   background: radial-gradient(130% 95% at 50% 0%, #2071E5 0%, #3B86F2 28%, #66A8F9 52%, #A3C9FC 74%, #E2EDFD 92%, #FFFFFF 100%);
 }
 
-/* Cluely Word Rise Entrance Animation */
+/* Word Rise Entrance Animation */
 @keyframes hero-word-rise {
   0% {
     transform: translateY(110%);
@@ -82,7 +82,7 @@
   will-change: transform;
 }
 
-/* Card Styles matching exact Cluely */
+/* Elevated Bento Card Styles */
 .card-styles {
   background: radial-gradient(92.09% 126.39% at 50% 100%, #DDE2EE 58.91%, #BBC5DD 100%);
   box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.05), inset 0 1px 1px 0 rgba(255, 255, 255, 0.85);
@@ -114,8 +114,8 @@
   transition: box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Translucent Dark Overlay Window matching Cluely */
-.cluely-dark-hud {
+/* Translucent Dark Overlay Window */
+.vesper-dark-hud {
   background: linear-gradient(180deg, hsla(240, 8%, 12%, 0.9) 0%, hsla(240, 8%, 8%, 0.95) 100%);
   border: 1px solid rgba(255, 255, 255, 0.18);
   box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.2);
@@ -129,26 +129,26 @@
   box-shadow: 0 0 0 1px rgba(207, 226, 255, 0.25), 0 0.7px 0 0 #AFB3C4 inset, 0 10px 25px rgba(0, 0, 0, 0.35);
 }
 
-/* Cluely Buttons */
-.cluely-primary-btn {
+/* Vesper Action Buttons */
+.vesper-primary-btn {
   background: linear-gradient(180deg, #2B73EB 0%, #175CD3 100%);
   box-shadow: 0 0 0 1px rgba(147, 197, 253, 0.4), 0 4px 14px rgba(37, 99, 235, 0.3);
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.cluely-primary-btn:hover {
+.vesper-primary-btn:hover {
   transform: translateY(-1px) scale(1.02);
   box-shadow: 0 0 0 1.5px rgba(191, 219, 254, 0.6), 0 8px 20px rgba(37, 99, 235, 0.4);
 }
 
-.cluely-black-btn {
+.vesper-black-btn {
   background: linear-gradient(180deg, #2C2E36 0%, #15161A 100%);
   box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.2) inset, 0 12px 28px rgba(0, 0, 0, 0.25);
   border-radius: 0.75rem;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.cluely-black-btn:hover {
+.vesper-black-btn:hover {
   transform: translateY(-1px) scale(1.02);
   box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.3) inset, 0 16px 36px rgba(0, 0, 0, 0.35);
 }
@@ -178,13 +178,13 @@
 }
 
 /* Custom Scrollbar */
-.cluely-scrollbar::-webkit-scrollbar {
+.vesper-scrollbar::-webkit-scrollbar {
   width: 4px;
 }
-.cluely-scrollbar::-webkit-scrollbar-track {
+.vesper-scrollbar::-webkit-scrollbar-track {
   background: transparent;
 }
-.cluely-scrollbar::-webkit-scrollbar-thumb {
+.vesper-scrollbar::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.2);
   border-radius: 4px;
 }

@@ -25,11 +25,32 @@ import { SCENARIOS, SCENARIO_CHIPS } from '../data/content';
 import { MacDock } from './MacDock';
 
 export const HudDemo: React.FC = () => {
-  const [activeScenario, setActiveScenario] = useState<string>('optimal');
+  const [activeScenario, setActiveScenario] = useState<string>(() => {
+    try {
+      const saved = localStorage.getItem('vesper:scenario');
+      return saved && SCENARIOS[saved] ? saved : 'optimal';
+    } catch {
+      return 'optimal';
+    }
+  });
   const [displayedText, setDisplayedText] = useState<string>('');
   const [customInput, setCustomInput] = useState<string>('');
-  const [isBoxVisible, setIsBoxVisible] = useState<boolean>(true);
-  const [activeTab, setActiveTab] = useState<'solution' | 'tests'>('solution');
+  const [isBoxVisible, setIsBoxVisible] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem('vesper:hudVisible');
+      return saved === null ? true : saved === 'true';
+    } catch {
+      return true;
+    }
+  });
+  const [activeTab, setActiveTab] = useState<'solution' | 'tests'>(() => {
+    try {
+      const saved = localStorage.getItem('vesper:tab');
+      return saved === 'tests' ? 'tests' : 'solution';
+    } catch {
+      return 'solution';
+    }
+  });
   const [isHoveringTraffic, setIsHoveringTraffic] = useState<boolean>(false);
   const [isAppleMenuOpen, setIsAppleMenuOpen] = useState<boolean>(false);
   const [isControlCenterOpen, setIsControlCenterOpen] = useState<boolean>(false);
@@ -38,6 +59,19 @@ export const HudDemo: React.FC = () => {
   const [currentTime, setCurrentTime] = useState<string>('Tue 10:42 AM');
 
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Local-first state persistence
+  useEffect(() => {
+    try {
+      if (SCENARIOS[activeScenario]) {
+        localStorage.setItem('vesper:scenario', activeScenario);
+      }
+      localStorage.setItem('vesper:hudVisible', String(isBoxVisible));
+      localStorage.setItem('vesper:tab', activeTab);
+    } catch {
+      // Ignore storage quota / privacy mode errors
+    }
+  }, [activeScenario, isBoxVisible, activeTab]);
 
   // Real-time clock update (macOS Menu Bar)
   useEffect(() => {
@@ -55,7 +89,7 @@ export const HudDemo: React.FC = () => {
     return () => clearInterval(interval);
   }, []);
 
-  // Keyboard shortcut: Esc or Cmd+H / Ctrl+H to toggle communication box
+  // Keyboard shortcut: Esc or Cmd+H / Ctrl+H to toggle command palette
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -128,7 +162,7 @@ export const HudDemo: React.FC = () => {
     if (!query) return;
     setActiveScenario('custom');
     streamText(
-      `"Synthesized Strategy for '${query}': Maintain a HashMap paired with a Doubly Linked List. On cache hit, elevate node to head in O(1). On eviction, purge node at tail in O(1) space."`
+      `"Command Palette Result for '${query}': Dispatched locally in < 16ms and persisted to workspace state with GPU-composited spring motion."`
     );
     setCustomInput('');
   };
@@ -285,7 +319,7 @@ export const HudDemo: React.FC = () => {
                 <div className="flex items-center gap-1.5 text-[10px] text-zinc-300 font-mono">
                   <VesperLogo className="size-3 fill-blue-400" />
                   <span className="hidden min-[480px]:inline font-sans text-white/90">
-                    {isBoxVisible ? 'Compositor Live' : 'Stealth Active'}
+                    {isBoxVisible ? 'Command HUD Live' : 'Focus Mode'}
                   </span>
                 </div>
               </motion.div>
@@ -303,21 +337,21 @@ export const HudDemo: React.FC = () => {
                     <div className="flex items-center justify-between pb-2 border-b border-white/10">
                       <div className="flex items-center gap-2">
                         <div className="size-2 rounded-full bg-emerald-400 animate-ping" />
-                        <span className="font-semibold text-xs text-emerald-300">GPU Compositor 120 FPS</span>
+                        <span className="font-semibold text-xs text-emerald-300">GPU Compositor 60 FPS</span>
                       </div>
                       <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono">
-                        DirectX / Metal
+                        Spring Physics
                       </span>
                     </div>
 
                     <div className="mt-2.5 space-y-2 text-[11px] text-zinc-300">
                       <div className="flex items-center justify-between">
-                        <span>Capture Immunity</span>
-                        <span className="text-emerald-400 font-medium">Bypasses Window API</span>
+                        <span>State Persistence</span>
+                        <span className="text-emerald-400 font-medium">Local-First Sync</span>
                       </div>
                       <div className="flex items-center justify-between">
-                        <span>Target Session</span>
-                        <span className="text-blue-300 font-mono">LeetCode #146 (Hard)</span>
+                        <span>Active Buffer</span>
+                        <span className="text-blue-300 font-mono">lru_cache.py</span>
                       </div>
                     </div>
 
@@ -329,7 +363,7 @@ export const HudDemo: React.FC = () => {
                       className="mt-3 w-full py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-all shadow-md shadow-blue-500/30 cursor-pointer"
                     >
                       {isBoxVisible ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
-                      <span>{isBoxVisible ? 'Hide Communication Box (Esc)' : 'Show Communication Box (Esc)'}</span>
+                      <span>{isBoxVisible ? 'Hide Command Palette (Esc)' : 'Show Command Palette (Esc)'}</span>
                     </button>
                   </motion.div>
                 )}
@@ -341,7 +375,7 @@ export const HudDemo: React.FC = () => {
               {/* GPU Compositor Tag */}
               <div className="hidden sm:flex items-center gap-1 px-1.5 py-0.5 rounded bg-white/10 border border-white/15 text-emerald-400 font-mono text-[10px]">
                 <span className="size-1.5 rounded-full bg-emerald-400" />
-                <span>120 FPS</span>
+                <span>60 FPS</span>
               </div>
 
               {/* Wi-Fi */}
@@ -506,7 +540,7 @@ export const HudDemo: React.FC = () => {
                     }`}
                   >
                     <FileCode className="size-3 text-cyan-400" />
-                    <span>solution.py</span>
+                    <span>lru_cache.py</span>
                     <span className="text-[9px] text-zinc-500 hover:text-white ml-1">✕</span>
                   </button>
 
@@ -526,25 +560,25 @@ export const HudDemo: React.FC = () => {
                 {/* Right Session Tag */}
                 <div className="text-[10px] text-zinc-400 font-sans hidden sm:flex items-center gap-1.5">
                   <span className="size-1.5 rounded-full bg-emerald-400" />
-                  <span>CoderPad Live Interview · Python 3.12</span>
+                  <span>Local Workspace · Python 3.12</span>
                 </div>
               </div>
 
               {/* Breadcrumb Path Bar */}
-              <div className="px-3 py-1 border-b border-white/5 bg-[#14151a]/60 flex items-center gap-1 text-[10px] text-zinc-500 font-mono overflow-x-auto cluely-scrollbar">
-                <span>vesper-studio</span>
+              <div className="px-3 py-1 border-b border-white/5 bg-[#14151a]/60 flex items-center gap-1 text-[10px] text-zinc-500 font-mono overflow-x-auto vesper-scrollbar">
+                <span>vesper-workspace</span>
                 <ChevronRight className="size-3 text-zinc-600 shrink-0" />
-                <span>leetcode</span>
+                <span>packages</span>
                 <ChevronRight className="size-3 text-zinc-600 shrink-0" />
-                <span className="text-zinc-300">#146-lru-cache</span>
+                <span className="text-zinc-300">cache-engine</span>
                 <ChevronRight className="size-3 text-zinc-600 shrink-0" />
-                <span className="text-blue-400">{activeTab === 'solution' ? 'solution.py' : 'test_lru.py'}</span>
+                <span className="text-blue-400">{activeTab === 'solution' ? 'lru_cache.py' : 'test_lru.py'}</span>
                 <ChevronRight className="size-3 text-zinc-600 shrink-0" />
                 <span className="text-amber-300">LRUCache</span>
               </div>
 
               {/* Code Gutter & Editor Lines */}
-              <div className="flex-1 p-2.5 sm:p-4 overflow-y-auto overflow-x-auto cluely-scrollbar font-mono text-[11px] sm:text-xs leading-relaxed text-zinc-300 select-text">
+              <div className="flex-1 p-2.5 sm:p-4 overflow-y-auto overflow-x-auto vesper-scrollbar font-mono text-[11px] sm:text-xs leading-relaxed text-zinc-300 select-text">
                 {activeTab === 'solution' ? (
                   <div className="space-y-1">
                     <div>
@@ -633,7 +667,7 @@ export const HudDemo: React.FC = () => {
             </motion.div>
 
             {/* ========================================================= */}
-            {/* 3. VESPERS FLOATING INTELLIGENCE HUD (SPOTLIGHT / RAYCAST) */}
+            {/* 3. VESPER FLOATING COMMAND PALETTE HUD */}
             {/* ========================================================= */}
             <AnimatePresence>
               {isBoxVisible && (
@@ -675,9 +709,9 @@ export const HudDemo: React.FC = () => {
                       />
                       <span className="ml-1 text-white font-medium flex items-center gap-1">
                         <VesperLogo className="size-3 text-blue-400 fill-current" />
-                        <span className="hidden min-[420px]:inline">Vesper Intelligence</span>
+                        <span className="hidden min-[420px]:inline">Vesper Command Palette</span>
                         <span className="min-[420px]:hidden">Vesper</span>
-                        <span className="text-zinc-500 font-normal">v4.2</span>
+                        <span className="text-zinc-500 font-normal">v2.4</span>
                       </span>
                     </div>
 
@@ -692,7 +726,7 @@ export const HudDemo: React.FC = () => {
                     </button>
                   </div>
 
-                  {/* Candidate Speech Bubble (macOS iMessage Blue) */}
+                  {/* Command Prompt Pill */}
                   <div className="flex justify-end mb-2.5">
                     <motion.div
                       initial={{ scale: 0.92, opacity: 0 }}
@@ -700,18 +734,18 @@ export const HudDemo: React.FC = () => {
                       className="inline-flex items-center gap-1.5 text-[11px] font-sans bg-gradient-to-r from-[#007AFF] to-[#005bb5] text-white px-3 py-1 rounded-2xl rounded-br-xs shadow-md font-medium border border-blue-300/30"
                     >
                       <Zap className="size-3 text-amber-200 fill-amber-200" />
-                      <span>Optimal O(1) Solution & Explanation?</span>
+                      <span>Inspect LRU Cache Complexity & State</span>
                     </motion.div>
                   </div>
 
-                  {/* Real-time Streaming AI Output with Complexity Badges */}
-                  <div className="p-2.5 sm:p-3 bg-black/45 rounded-xl border border-white/10 min-h-[64px] max-h-28 overflow-y-auto cluely-scrollbar text-[11px] sm:text-xs text-zinc-100 font-sans leading-relaxed">
+                  {/* Real-time Streaming Command Output */}
+                  <div className="p-2.5 sm:p-3 bg-black/45 rounded-xl border border-white/10 min-h-[64px] max-h-28 overflow-y-auto vesper-scrollbar text-[11px] sm:text-xs text-zinc-100 font-sans leading-relaxed">
                     <span>{displayedText}</span>
                     <span className="inline-block w-1.5 h-3.5 bg-blue-400 ml-1 animate-pulse align-middle" />
                   </div>
 
                   {/* macOS Segmented Filter Pills */}
-                  <div className="flex items-center gap-1.5 py-2.5 text-[10px] overflow-x-auto cluely-scrollbar">
+                  <div className="flex items-center gap-1.5 py-2.5 text-[10px] overflow-x-auto vesper-scrollbar">
                     {SCENARIO_CHIPS.map((chip) => {
                       const isActive = activeScenario === chip.id;
                       return (
@@ -738,7 +772,7 @@ export const HudDemo: React.FC = () => {
                     })}
                   </div>
 
-                  {/* macOS Spotlight / Raycast Style Search Input */}
+                  {/* Spotlight / Raycast Style Command Input */}
                   <form
                     onSubmit={handleCustomSubmit}
                     className="relative rounded-xl border border-white/15 bg-black/60 p-1.5 flex items-center gap-2"
@@ -749,12 +783,12 @@ export const HudDemo: React.FC = () => {
                       type="text"
                       value={customInput}
                       onChange={(e) => setCustomInput(e.target.value)}
-                      placeholder="Ask about algorithm, complexity, or ⌘↵..."
+                      placeholder="Type a workspace command or press ⌘↵..."
                       className="w-full bg-transparent px-1 text-[11px] font-sans text-white placeholder-zinc-500 outline-none"
                     />
                     <div className="hidden sm:flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-500/20 border border-blue-400/30 text-[10px] text-blue-300 shrink-0 font-mono">
                       <Zap className="size-2.5" />
-                      <span>AST Live</span>
+                      <span>Local-First</span>
                     </div>
                     <motion.button
                       whileHover={{ scale: 1.08 }}
@@ -772,7 +806,7 @@ export const HudDemo: React.FC = () => {
               )}
             </AnimatePresence>
 
-            {/* Stealth Mode Pill when HUD is hidden */}
+            {/* Focus Mode Pill when HUD is hidden */}
             <AnimatePresence>
               {!isBoxVisible && (
                 <motion.div
@@ -787,12 +821,12 @@ export const HudDemo: React.FC = () => {
                       <span className="size-2 rounded-full bg-emerald-400 animate-ping" />
                       <div>
                         <div className="text-[11px] font-semibold text-emerald-300 flex items-center gap-1.5">
-                          <span>Stealth Mode Active</span>
+                          <span>Focus Mode Active</span>
                           <span className="text-[9px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 font-mono">
-                            100% Undetectable
+                            60 FPS
                           </span>
                         </div>
-                        <p className="text-[10px] text-zinc-400">Compositor excluded from Zoom, Meet & Tuple captures</p>
+                        <p className="text-[10px] text-zinc-400">Command palette tucked away — press ⌘H or Esc anytime</p>
                       </div>
                     </div>
                     <button

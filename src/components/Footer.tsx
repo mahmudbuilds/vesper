@@ -7,16 +7,16 @@ export const Footer: React.FC = () => {
   const [pressedKey, setPressedKey] = useState<string | null>(null);
   const [synthesisActive, setSynthesisActive] = useState<boolean>(false);
   const [copiedCli, setCopiedCli] = useState<boolean>(false);
-  const [latency, setLatency] = useState<number>(38);
+  const [latency, setLatency] = useState<number>(12);
   const [mousePos, setMousePos] = useState<{ x: number; y: number }>({ x: -1000, y: -1000 });
 
-  // Dynamic live neural cluster latency variation
+  // Dynamic frame time telemetry variation (within 16.6ms 60 FPS budget)
   useEffect(() => {
     const interval = setInterval(() => {
       setLatency(prev => {
-        const jitter = Math.floor(Math.random() * 5) - 2; // -2 to +2
+        const jitter = Math.floor(Math.random() * 3) - 1;
         const next = prev + jitter;
-        return next >= 35 && next <= 43 ? next : 38;
+        return next >= 8 && next <= 15 ? next : 12;
       });
     }, 2800);
     return () => clearInterval(interval);
@@ -55,7 +55,7 @@ export const Footer: React.FC = () => {
   };
 
   const handleCopyCli = () => {
-    navigator.clipboard.writeText('curl -fsSL https://vesper.dev/install | bash');
+    navigator.clipboard.writeText('git clone https://github.com/mahmudbuilds/vesper.git');
     setCopiedCli(true);
     setTimeout(() => setCopiedCli(false), 2400);
   };
@@ -112,36 +112,38 @@ export const Footer: React.FC = () => {
               className="text-xs font-bold uppercase tracking-wider text-blue-600 mb-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-100/70 border border-blue-200/80 shadow-xs backdrop-blur-xs cursor-default"
             >
               <Sparkles className="size-3 text-blue-600 animate-spin" style={{ animationDuration: '4s' }} />
-              Instant Desktop Install
+              Keyboard-First Experience
             </motion.span>
             <h2 className="text-3xl sm:text-[38px] font-semibold text-gray-900 leading-[1.15] tracking-tight mt-2">
-              Coding AI that helps during the interview, not after.
+              A workspace UI crafted for speed and tactile precision.
             </h2>
             <p className="mt-1.5 text-3xl sm:text-[38px] font-semibold leading-[1.15] tracking-tight gradient-text-subtle">
-              Ace your next technical screen with Vesper.
+              Try the interactive shortcuts right in your browser.
             </p>
 
-            {/* Platform Download Buttons */}
+            {/* Action Buttons */}
             <div className="mt-8 flex flex-col min-[460px]:flex-row flex-wrap items-stretch min-[460px]:items-center gap-3.5 w-full">
               <motion.a
                 whileHover={{ scale: 1.04, y: -2 }}
                 whileTap={{ scale: 0.96 }}
-                href="#download"
-                className="cluely-black-btn text-white text-xs font-semibold px-5 py-3 rounded-xl inline-flex items-center justify-center gap-2.5 shadow-xl cursor-pointer group relative overflow-hidden w-full min-[460px]:w-auto"
+                href="https://github.com/mahmudbuilds/vesper"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="vesper-black-btn text-white text-xs font-semibold px-5 py-3 rounded-xl inline-flex items-center justify-center gap-2.5 shadow-xl cursor-pointer group relative overflow-hidden w-full min-[460px]:w-auto"
               >
                 <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
                 <AppleLogo className="size-4 shrink-0 fill-current group-hover:rotate-6 transition-transform duration-300" />
-                <span>Download for macOS</span>
+                <span>View Source on GitHub</span>
               </motion.a>
               <motion.a
                 whileHover={{ scale: 1.04, y: -2 }}
                 whileTap={{ scale: 0.96 }}
-                href="#download"
+                href="#hero-section"
                 className="bg-white hover:bg-gray-50 text-gray-800 text-xs font-semibold px-5 py-3 rounded-xl inline-flex items-center justify-center gap-2.5 shadow-md border border-gray-200 hover:border-blue-200 hover:shadow-lg transition-all cursor-pointer group relative overflow-hidden w-full min-[460px]:w-auto"
               >
                 <div className="absolute inset-0 bg-gradient-to-r from-transparent via-blue-50/50 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
                 <WindowsLogo className="size-4 shrink-0 fill-current group-hover:rotate-6 transition-transform duration-300" />
-                <span>Download for Windows</span>
+                <span>Jump to Live Workspace</span>
               </motion.a>
             </div>
 
@@ -150,11 +152,11 @@ export const Footer: React.FC = () => {
               <button
                 onClick={handleCopyCli}
                 className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/70 hover:bg-white border border-gray-200/80 hover:border-blue-300 text-[11px] font-mono text-gray-600 hover:text-gray-900 transition-all shadow-2xs group cursor-pointer"
-                title="Click to copy curl install command"
+                title="Click to copy git clone command"
               >
                 <Terminal className="size-3 text-blue-600 shrink-0" />
                 <span className="text-gray-500">$</span>
-                <span className="truncate max-w-[210px] sm:max-w-none">curl -fsSL https://vesper.dev/install | bash</span>
+                <span className="truncate max-w-[210px] sm:max-w-none">git clone https://github.com/mahmudbuilds/vesper.git</span>
                 <span className="ml-1 pl-1.5 border-l border-gray-200 text-gray-400 group-hover:text-blue-600 transition-colors">
                   {copiedCli ? (
                     <span className="inline-flex items-center gap-1 text-emerald-600 font-semibold">
@@ -182,7 +184,7 @@ export const Footer: React.FC = () => {
               }}
             >
               <Zap className="size-3.5 text-blue-600 animate-pulse shrink-0" />
-              <span className="truncate">⌘ + ↵ for instant synthesis</span>
+              <span className="truncate">⌘ + ↵ to dispatch command</span>
               <span className="size-1.5 rounded-full bg-blue-500 animate-ping shrink-0" />
             </motion.div>
 
@@ -197,7 +199,7 @@ export const Footer: React.FC = () => {
                   className="absolute -bottom-5 z-40 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-[11px] font-medium shadow-xl flex items-center gap-2 border border-blue-400/40 backdrop-blur-md pointer-events-none"
                 >
                   <Sparkles className="size-3.5 text-yellow-300 animate-spin" style={{ animationDuration: '2s' }} />
-                  <span>Neural Synthesis dispatched ({latency}ms)</span>
+                  <span>Command dispatched ({latency}ms frame)</span>
                   <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse" />
                 </motion.div>
               )}
@@ -219,15 +221,14 @@ export const Footer: React.FC = () => {
               className="animate-float-1 absolute left-2 min-[400px]:left-4 size-28 min-[400px]:size-32 sm:size-36 drop-shadow-2xl cursor-pointer select-none transition-transform"
               title="Click or press Command / Ctrl"
             >
-              <div className="relative w-full h-full">
+              <div className="relative w-full h-full rounded-[28px] bg-gradient-to-b from-[#FFFFFF] via-[#F3F5FA] to-[#DCE2EE] border border-white/90 shadow-[0_18px_36px_rgba(25,35,65,0.22),0_6px_0_#C2CADC,inset_0_2px_2px_rgba(255,255,255,0.95)] flex flex-col justify-between p-4 sm:p-5">
                 {pressedKey === 'cmd' && (
-                  <div className="absolute inset-0 rounded-3xl bg-blue-500/20 blur-md pointer-events-none" />
+                  <div className="absolute inset-0 rounded-[28px] bg-blue-500/15 blur-md pointer-events-none" />
                 )}
-                <img
-                  src="https://cluely.com/_next/static/media/command-btn.05a11379.png"
-                  alt="Command Key"
-                  className="w-full h-full object-contain pointer-events-none"
-                />
+                <span className="text-right text-2xl sm:text-3xl font-medium text-[#2B3345] leading-none">⌘</span>
+                <span className="text-left text-[11px] sm:text-xs font-mono font-semibold text-[#5E687E] tracking-tight">
+                  command
+                </span>
               </div>
             </motion.div>
 
@@ -247,15 +248,14 @@ export const Footer: React.FC = () => {
               className="animate-float-2 absolute right-2 min-[400px]:right-6 -top-2 size-32 min-[400px]:size-36 sm:size-40 drop-shadow-2xl cursor-pointer select-none transition-transform"
               title="Click or press Enter"
             >
-              <div className="relative w-full h-full">
+              <div className="relative w-full h-full rounded-[30px] bg-gradient-to-b from-[#3B86F2] via-[#256CE0] to-[#1750B8] border border-blue-300/60 shadow-[0_20px_40px_rgba(29,78,216,0.38),0_7px_0_#123E91,inset_0_2px_2px_rgba(255,255,255,0.45)] flex flex-col justify-between p-4 sm:p-5 text-white">
                 {pressedKey === 'return' && (
-                  <div className="absolute inset-0 rounded-3xl bg-blue-500/20 blur-md pointer-events-none" />
+                  <div className="absolute inset-0 rounded-[30px] bg-white/20 blur-md pointer-events-none" />
                 )}
-                <img
-                  src="https://cluely.com/_next/static/media/return-active.30ff0cd8.png"
-                  alt="Return Key"
-                  className="w-full h-full object-contain pointer-events-none"
-                />
+                <span className="text-right text-2xl sm:text-3xl font-medium text-white leading-none">↵</span>
+                <span className="text-left text-[11px] sm:text-xs font-mono font-semibold text-blue-100 tracking-tight">
+                  return
+                </span>
               </div>
             </motion.div>
           </div>
@@ -305,11 +305,11 @@ export const Footer: React.FC = () => {
                 </span>
               </motion.a>
               <p className="text-xs text-gray-600 mt-2.5 max-w-xs leading-relaxed">
-                The undetectable AI copilot engineered for live technical interviews, algorithmic synthesis, and
-                system architecture.
+                Keyboard-first, low-latency workspace UI exploring 60 FPS GPU-composited spring animations and
+                local-first state persistence.
               </p>
 
-              {/* Built by Mahmud Card - World-Class Polish */}
+              {/* Built by Mahmud Card */}
               <motion.div
                 whileHover={{ y: -3, scale: 1.01 }}
                 transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
@@ -335,7 +335,7 @@ export const Footer: React.FC = () => {
                       <span className="size-1.5 rounded-full bg-emerald-500" title="Active developer" />
                     </div>
                     <div className="text-[11px] text-gray-500 flex items-center gap-1">
-                      <span>Creator & Systems Engineer</span>
+                      <span>Full-Stack & UI Engineer</span>
                     </div>
                   </div>
                 </div>
@@ -373,140 +373,134 @@ export const Footer: React.FC = () => {
               </motion.div>
             </div>
 
-            {/* 4 Columns of Navigation with World-Class Hover Interactions */}
+            {/* 4 Columns of Navigation */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-8 sm:gap-12 text-xs">
-              {/* Product */}
+              {/* Workspace */}
               <div>
                 <h4 className="font-semibold text-gray-900 mb-3.5 flex items-center gap-1.5">
                   <span className="size-1.5 rounded-full bg-blue-500" />
-                  Product
+                  Workspace
                 </h4>
                 <ul className="space-y-2.5 text-gray-600">
                   <li>
+                    <a href="#hero-section" className="hover:text-blue-700 transition-colors inline-flex items-center gap-1 group">
+                      <span className="group-hover:translate-x-1 transition-transform">Command HUD</span>
+                      <ArrowRight className="size-3 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all text-blue-600" />
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#features" className="hover:text-blue-700 transition-colors inline-flex items-center gap-1 group">
+                      <span className="group-hover:translate-x-1 transition-transform">Interactions</span>
+                      <ArrowRight className="size-3 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all text-blue-600" />
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#architecture" className="hover:text-blue-700 transition-colors inline-flex items-center gap-1 group">
+                      <span className="group-hover:translate-x-1 transition-transform">Architecture</span>
+                      <ArrowRight className="size-3 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all text-blue-600" />
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#faq" className="hover:text-blue-700 transition-colors inline-flex items-center gap-1 group">
+                      <span className="group-hover:translate-x-1 transition-transform">FAQ</span>
+                      <ArrowRight className="size-3 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all text-blue-600" />
+                    </a>
+                  </li>
+                </ul>
+              </div>
+
+              {/* Engineering */}
+              <div>
+                <h4 className="font-semibold text-gray-900 mb-3.5 flex items-center gap-1.5">
+                  <span className="size-1.5 rounded-full bg-indigo-500" />
+                  Engineering
+                </h4>
+                <ul className="space-y-2.5 text-gray-600">
+                  <li>
+                    <a href="#architecture" className="hover:text-blue-700 transition-colors inline-flex items-center gap-1.5 group">
+                      <span className="group-hover:translate-x-1 transition-transform">60 FPS Motion</span>
+                      <span className="bg-gradient-to-r from-blue-600 via-indigo-500 to-blue-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full shadow-xs animate-badge-shimmer">
+                        GPU
+                      </span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#features" className="hover:text-blue-700 transition-colors inline-flex items-center gap-1 group">
+                      <span className="group-hover:translate-x-1 transition-transform">Spring Physics</span>
+                      <ArrowRight className="size-3 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all text-blue-600" />
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#hero-section" className="hover:text-blue-700 transition-colors inline-flex items-center gap-1 group">
+                      <span className="group-hover:translate-x-1 transition-transform">Local-First State</span>
+                      <ArrowRight className="size-3 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all text-blue-600" />
+                    </a>
+                  </li>
+                  <li>
                     <a href="#download" className="hover:text-blue-700 transition-colors inline-flex items-center gap-1 group">
-                      <span className="group-hover:translate-x-1 transition-transform">Download</span>
+                      <span className="group-hover:translate-x-1 transition-transform">Keyboard Nav</span>
+                      <ArrowRight className="size-3 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all text-blue-600" />
+                    </a>
+                  </li>
+                </ul>
+              </div>
+
+              {/* Stack */}
+              <div>
+                <h4 className="font-semibold text-gray-900 mb-3.5 flex items-center gap-1.5">
+                  <span className="size-1.5 rounded-full bg-purple-500" />
+                  Tech Stack
+                </h4>
+                <ul className="space-y-2.5 text-gray-600">
+                  <li>
+                    <a href="#benchmarks" className="hover:text-blue-700 transition-colors inline-flex items-center gap-1 group">
+                      <span className="group-hover:translate-x-1 transition-transform">React 19</span>
                       <ArrowRight className="size-3 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all text-blue-600" />
                     </a>
                   </li>
                   <li>
                     <a href="#benchmarks" className="hover:text-blue-700 transition-colors inline-flex items-center gap-1 group">
-                      <span className="group-hover:translate-x-1 transition-transform">Benchmarks</span>
+                      <span className="group-hover:translate-x-1 transition-transform">TypeScript</span>
                       <ArrowRight className="size-3 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all text-blue-600" />
                     </a>
                   </li>
                   <li>
-                    <a href="#undetectability" className="hover:text-blue-700 transition-colors inline-flex items-center gap-1 group">
-                      <span className="group-hover:translate-x-1 transition-transform">Undetectability</span>
+                    <a href="#benchmarks" className="hover:text-blue-700 transition-colors inline-flex items-center gap-1 group">
+                      <span className="group-hover:translate-x-1 transition-transform">Tailwind CSS</span>
                       <ArrowRight className="size-3 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all text-blue-600" />
                     </a>
                   </li>
                   <li>
-                    <a href="#" className="hover:text-blue-700 transition-colors inline-flex items-center gap-1 group">
-                      <span className="group-hover:translate-x-1 transition-transform">Changelog</span>
-                      <ArrowRight className="size-3 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all text-blue-600" />
-                    </a>
-                  </li>
-                </ul>
-              </div>
-
-              {/* Resources */}
-              <div>
-                <h4 className="font-semibold text-gray-900 mb-3.5 flex items-center gap-1.5">
-                  <span className="size-1.5 rounded-full bg-indigo-500" />
-                  Resources
-                </h4>
-                <ul className="space-y-2.5 text-gray-600">
-                  <li>
-                    <a href="#" className="hover:text-blue-700 transition-colors inline-flex items-center gap-1.5 group">
-                      <span className="group-hover:translate-x-1 transition-transform">Language ASTs</span>
-                      <span className="bg-gradient-to-r from-blue-600 via-indigo-500 to-blue-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full shadow-xs animate-badge-shimmer">
-                        New
-                      </span>
-                    </a>
-                  </li>
-                  <li>
-                    <a href="#" className="hover:text-blue-700 transition-colors inline-flex items-center gap-1 group">
-                      <span className="group-hover:translate-x-1 transition-transform">LeetCode Guide</span>
-                      <ArrowRight className="size-3 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all text-blue-600" />
-                    </a>
-                  </li>
-                  <li>
-                    <a href="#" className="hover:text-blue-700 transition-colors inline-flex items-center gap-1 group">
-                      <span className="group-hover:translate-x-1 transition-transform">System Design Sheet</span>
-                      <ArrowRight className="size-3 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all text-blue-600" />
-                    </a>
-                  </li>
-                  <li>
-                    <a href="#" className="hover:text-blue-700 transition-colors inline-flex items-center gap-1 group">
-                      <span className="group-hover:translate-x-1 transition-transform">Security Whitepaper</span>
+                    <a href="#benchmarks" className="hover:text-blue-700 transition-colors inline-flex items-center gap-1 group">
+                      <span className="group-hover:translate-x-1 transition-transform">Motion</span>
                       <ArrowRight className="size-3 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all text-blue-600" />
                     </a>
                   </li>
                 </ul>
               </div>
 
-              {/* Compare */}
-              <div>
-                <h4 className="font-semibold text-gray-900 mb-3.5 flex items-center gap-1.5">
-                  <span className="size-1.5 rounded-full bg-purple-500" />
-                  Compare
-                </h4>
-                <ul className="space-y-2.5 text-gray-600">
-                  <li>
-                    <a href="#" className="hover:text-blue-700 transition-colors inline-flex items-center gap-1 group">
-                      <span className="group-hover:translate-x-1 transition-transform">Vesper vs Copilot</span>
-                      <ArrowRight className="size-3 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all text-blue-600" />
-                    </a>
-                  </li>
-                  <li>
-                    <a href="#" className="hover:text-blue-700 transition-colors inline-flex items-center gap-1 group">
-                      <span className="group-hover:translate-x-1 transition-transform">Vesper vs Cursor</span>
-                      <ArrowRight className="size-3 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all text-blue-600" />
-                    </a>
-                  </li>
-                  <li>
-                    <a href="#" className="hover:text-blue-700 transition-colors inline-flex items-center gap-1 group">
-                      <span className="group-hover:translate-x-1 transition-transform">Vesper vs ChatGPT</span>
-                      <ArrowRight className="size-3 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all text-blue-600" />
-                    </a>
-                  </li>
-                  <li>
-                    <a href="#" className="hover:text-blue-700 transition-colors inline-flex items-center gap-1 group">
-                      <span className="group-hover:translate-x-1 transition-transform">Why In-Call AI Wins</span>
-                      <ArrowRight className="size-3 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all text-blue-600" />
-                    </a>
-                  </li>
-                </ul>
-              </div>
-
-              {/* Security & Reliability */}
+              {/* Links */}
               <div>
                 <h4 className="font-semibold text-gray-900 mb-3.5 flex items-center gap-1.5">
                   <span className="size-1.5 rounded-full bg-emerald-500" />
-                  Security
+                  Connect
                 </h4>
                 <ul className="space-y-2.5 text-gray-600">
                   <li>
-                    <a href="#" className="hover:text-blue-700 transition-colors inline-flex items-center gap-1 group">
-                      <span className="group-hover:translate-x-1 transition-transform">Zero-Log Policy</span>
+                    <a href="https://github.com/mahmudbuilds/vesper" target="_blank" rel="noopener noreferrer" className="hover:text-blue-700 transition-colors inline-flex items-center gap-1 group">
+                      <span className="group-hover:translate-x-1 transition-transform">GitHub Repo</span>
                       <ArrowRight className="size-3 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all text-blue-600" />
                     </a>
                   </li>
                   <li>
-                    <a href="#" className="hover:text-blue-700 transition-colors inline-flex items-center gap-1 group">
-                      <span className="group-hover:translate-x-1 transition-transform">Memory Isolation</span>
+                    <a href="https://github.com/mahmudbuilds" target="_blank" rel="noopener noreferrer" className="hover:text-blue-700 transition-colors inline-flex items-center gap-1 group">
+                      <span className="group-hover:translate-x-1 transition-transform">All Projects</span>
                       <ArrowRight className="size-3 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all text-blue-600" />
                     </a>
                   </li>
                   <li>
-                    <a href="#" className="hover:text-blue-700 transition-colors inline-flex items-center gap-1 group">
-                      <span className="group-hover:translate-x-1 transition-transform">Display Spoofing</span>
-                      <ArrowRight className="size-3 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all text-blue-600" />
-                    </a>
-                  </li>
-                  <li>
-                    <a href="#" className="hover:text-blue-700 transition-colors inline-flex items-center gap-1 group">
-                      <span className="group-hover:translate-x-1 transition-transform">Privacy Terms</span>
+                    <a href="https://x.com/mahmudbuilds" target="_blank" rel="noopener noreferrer" className="hover:text-blue-700 transition-colors inline-flex items-center gap-1 group">
+                      <span className="group-hover:translate-x-1 transition-transform">X (@mahmudbuilds)</span>
                       <ArrowRight className="size-3 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all text-blue-600" />
                     </a>
                   </li>
@@ -515,7 +509,7 @@ export const Footer: React.FC = () => {
             </div>
           </div>
 
-          {/* Middle: Live Cluster Telemetry & Quick Back to Top */}
+          {/* Middle: Live Compositor Telemetry & Quick Back to Top */}
           <div className="pt-4 pb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-[#BBC5DD]/60">
             {/* Real-time Telemetry Status Pill */}
             <div className="inline-flex flex-wrap items-center gap-2 sm:gap-2.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-white/80 text-gray-700 text-[11px] sm:text-xs font-medium border border-gray-200/90 shadow-xs backdrop-blur-xs hover:border-emerald-300 transition-colors group cursor-default max-w-full">
@@ -524,16 +518,16 @@ export const Footer: React.FC = () => {
                 <span className="relative inline-flex rounded-full size-2 bg-emerald-500"></span>
               </span>
 
-              {/* Real-time audio/telemetry waveform equalizer bars */}
+              {/* Real-time telemetry equalizer bars */}
               <div className="flex items-center gap-[2.5px] h-3 px-1 shrink-0">
                 <span className="w-[2.5px] bg-emerald-500 rounded-full animate-bar-1" />
                 <span className="w-[2.5px] bg-emerald-500 rounded-full animate-bar-2" />
                 <span className="w-[2.5px] bg-emerald-500 rounded-full animate-bar-3" />
               </div>
 
-              <span>Neural inference clusters operational</span>
+              <span>GPU-composited motion pipeline active</span>
               <span className="hidden min-[400px]:inline text-gray-400">·</span>
-              <span className="font-mono text-emerald-700 font-semibold">{latency}ms avg latency</span>
+              <span className="font-mono text-emerald-700 font-semibold">{latency}ms frame time</span>
             </div>
 
             {/* Back to Top Smooth Button */}
@@ -553,7 +547,7 @@ export const Footer: React.FC = () => {
           {/* Bottom: Copyright & Social Icons */}
           <div className="pt-6 border-t border-[#BBC5DD]/70 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-600 gap-4 relative z-10">
             <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3 text-center sm:text-left">
-              <p>© 2026 Vesper Technologies Inc. All rights reserved.</p>
+              <p>© 2026 Vesper · Keyboard-first workspace UI exploration.</p>
               <span className="hidden sm:inline text-gray-400">·</span>
               <p>
                 Crafted by{' '}

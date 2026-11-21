@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { Features } from './components/Features';
-import { Undetectability } from './components/Undetectability';
+import { Architecture } from './components/Architecture';
 import { Benchmarks } from './components/Benchmarks';
 import { Faq } from './components/Faq';
 import { Footer } from './components/Footer';
@@ -46,7 +46,7 @@ export const App: React.FC = () => {
       <main>
         <Hero />
         <Features />
-        <Undetectability />
+        <Architecture />
         <Benchmarks />
         <Faq />
       </main>

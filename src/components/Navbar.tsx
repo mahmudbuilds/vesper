@@ -7,9 +7,9 @@ export const Navbar: React.FC = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const navLinks = [
-    { label: 'Undetectability', href: '#undetectability', icon: ShieldCheck },
-    { label: 'Real-time AST', href: '#features', icon: Zap },
-    { label: 'Benchmarks', href: '#benchmarks', icon: Layers },
+    { label: 'Architecture', href: '#architecture', icon: ShieldCheck },
+    { label: 'Interactions', href: '#features', icon: Zap },
+    { label: 'Ecosystem', href: '#benchmarks', icon: Layers },
     { label: 'FAQ', href: '#faq', icon: HelpCircle },
   ];
 
@@ -17,7 +17,7 @@ export const Navbar: React.FC = () => {
 
   return (
     <>
-      {/* Pinned Top-Right "Get for Desktop" Button */}
+      {/* Pinned Top-Right Quick Action Button */}
       <motion.div
         initial={{ opacity: 0, y: -20, scale: 0.9 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -28,11 +28,11 @@ export const Navbar: React.FC = () => {
           whileHover={{ scale: 1.05, y: -1 }}
           whileTap={{ scale: 0.95 }}
           href="#download"
-          className="cluely-primary-btn text-white text-xs font-semibold px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl flex items-center gap-1.5 sm:gap-2 shadow-lg shadow-blue-500/25 cursor-pointer animate-shimmer"
+          className="vesper-primary-btn text-white text-xs font-semibold px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl flex items-center gap-1.5 sm:gap-2 shadow-lg shadow-blue-500/25 cursor-pointer animate-shimmer"
         >
           <AppleLogo className="size-3.5 sm:size-4 shrink-0 fill-current" />
-          <span className="hidden min-[480px]:inline">Get for macOS & Win</span>
-          <span className="min-[480px]:hidden">Get App</span>
+          <span className="hidden min-[480px]:inline">Explore Shortcuts</span>
+          <span className="min-[480px]:hidden">Shortcuts</span>
         </motion.a>
 
         {/* Mobile Menu Toggle Button */}
@@ -63,16 +63,16 @@ export const Navbar: React.FC = () => {
               <span className="text-xl font-bold tracking-tight text-white font-sans">Vesper</span>
             </a>
             <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-white/90">
-              <a href="#undetectability" className="hover:text-white transition-colors relative group">
-                Undetectability
+              <a href="#architecture" className="hover:text-white transition-colors relative group">
+                Architecture
                 <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-white transition-all group-hover:w-full" />
               </a>
               <a href="#features" className="hover:text-white transition-colors relative group">
-                Real-time AST
+                Interactions
                 <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-white transition-all group-hover:w-full" />
               </a>
               <a href="#benchmarks" className="hover:text-white transition-colors relative group">
-                Benchmarks
+                Ecosystem
                 <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-white transition-all group-hover:w-full" />
               </a>
               <a href="#faq" className="hover:text-white transition-colors relative group">
@@ -112,7 +112,7 @@ export const Navbar: React.FC = () => {
                 <span className="font-semibold text-sm">Navigation</span>
               </div>
               <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-mono">
-                v2.4 Active
+                60 FPS Active
               </span>
             </div>
 
@@ -154,10 +154,10 @@ export const Navbar: React.FC = () => {
               <a
                 href="#download"
                 onClick={closeMenu}
-                className="w-full py-2.5 rounded-xl cluely-primary-btn text-white text-xs font-semibold flex items-center justify-center gap-2 shadow-lg"
+                className="w-full py-2.5 rounded-xl vesper-primary-btn text-white text-xs font-semibold flex items-center justify-center gap-2 shadow-lg"
               >
                 <AppleLogo className="size-3.5 fill-current" />
-                <span>Download Vesper for Desktop</span>
+                <span>Explore Keyboard Shortcuts</span>
               </a>
             </div>
           </motion.div>

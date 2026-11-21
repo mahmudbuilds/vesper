@@ -55,7 +55,7 @@ const AudioWaveVisualizer: React.FC = () => {
 export const Features: React.FC = () => {
   // Session Timer Counter
   const [seconds, setSeconds] = useState(5);
-  const [activeTab, setActiveTab] = useState<'optimal' | 'say' | 'edge' | 'system'>('optimal');
+  const [activeTab, setActiveTab] = useState<'optimal' | 'refactor' | 'edge' | 'state'>('optimal');
   const [isHudOpen, setIsHudOpen] = useState(true);
   const [customQuery, setCustomQuery] = useState('');
   const [customResponse, setCustomResponse] = useState<string | null>(null);
@@ -76,7 +76,7 @@ export const Features: React.FC = () => {
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!customQuery.trim()) return;
-    setCustomResponse(`Vesper Synthesis for "${customQuery}": Use two pointers with hash indexing to achieve strict O(1) amortized traversal.`);
+    setCustomResponse(`Command Output for "${customQuery}": Indexed locally with O(1) lookup and synced to workspace state.`);
     setCustomQuery('');
   };
 
@@ -91,15 +91,15 @@ export const Features: React.FC = () => {
       >
         <span className="text-xs font-bold uppercase tracking-wider text-blue-600 mb-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200">
           <Zap className="size-3 text-blue-600" />
-          Real-time interview copilot
+          Keyboard-First Workflow
         </span>
         <h2 className="text-3xl sm:text-5xl font-semibold tracking-tight text-[#19191D] mt-2">
-          How Vesper helps during a live interview
+          Built for low-latency developer flow
         </h2>
       </motion.div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Card 1: Vesper listens to the prompt & parses code (Blue Card) */}
+        {/* Card 1: Fluid spring physics & live telemetry visualizer (Blue Card) */}
         <motion.div
           initial={{ opacity: 0, x: -60 }}
           whileInView={{ opacity: 1, x: 0 }}
@@ -116,27 +116,27 @@ export const Features: React.FC = () => {
               Vesper{' '}
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-xl border border-white/30 text-xs sm:text-sm font-sans align-middle font-normal shadow-sm">
                 <WaveSoundIcon />
-                <span>listens</span>
+                <span>responds</span>
               </span>{' '}
-              to the prompt & parses code
+              to every keystroke instantly
             </h3>
             <p className="mt-3 text-sm sm:text-base text-white/90 max-w-md leading-relaxed font-sans">
-              It transcribes interviewer constraints in real time, parses the AST of your code editor, and
-              generates optimal solutions before you even start typing.
+              A fluid command surface with spring-damped transitions, isolated signal visualizers, and
+              zero-jank updates on the GPU compositor.
             </p>
           </div>
 
-          {/* Center: 00:00 • Recording and Audio/Token Waveform */}
+          {/* Center: Session uptime & isolated telemetry bars */}
           <div className="my-auto py-8 text-center">
             <div className="font-sans text-5xl sm:text-6xl font-semibold tracking-tight text-white/95 tabular-nums">
               <span id="recording-counter">{formatTime(seconds)}</span>
             </div>
             <div className="flex items-center justify-center gap-2 mt-2 text-sm text-white/90 font-medium">
               <span className="size-2 rounded-full bg-emerald-300 animate-ping"></span>
-              <span>Real-time AST & Audio Sync</span>
+              <span>Spring Physics & Frame Telemetry</span>
             </div>
 
-            {/* Dynamic Audio Bars Row (isolated) */}
+            {/* Dynamic Visualizer Bars Row (isolated) */}
             <AudioWaveVisualizer />
           </div>
 
@@ -144,16 +144,16 @@ export const Features: React.FC = () => {
           <div className="h-14 w-full rounded-2xl bg-black/20 backdrop-blur-sm border border-white/10 flex items-center justify-between px-3 sm:px-4 text-[11px] sm:text-xs font-sans text-white/80">
             <span className="flex items-center gap-1.5">
               <Cpu className="size-3.5 text-indigo-300" />
-              <span>Local Neural Synthesizer</span>
+              <span>GPU Composited Pipeline</span>
             </span>
             <span className="text-emerald-300 font-semibold font-mono flex items-center gap-1">
               <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-              Active · 0.04s latency
+              60 FPS · 16.6ms budget
             </span>
           </div>
         </motion.div>
 
-        {/* Card 2: When you need help, Vesper assists instantly (Gray Bento Card) */}
+        {/* Card 2: Interactive Command Palette HUD (Gray Bento Card) */}
         <motion.div
           initial={{ opacity: 0, x: 60 }}
           whileInView={{ opacity: 1, x: 0 }}
@@ -164,19 +164,18 @@ export const Features: React.FC = () => {
         >
           <div>
             <h3 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#19191D] leading-snug">
-              When you need help,{' '}
+              Summon context with{' '}
               <span className="whitespace-nowrap">
-                Vesper{' '}
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/70 backdrop-blur-xl border border-black/10 text-xs sm:text-sm font-sans align-middle text-[#19191D] font-normal">
                   <Sparkles className="size-3.5 text-blue-500" />
-                  <span>assists</span>
+                  <span>instant</span>
                 </span>
               </span>
-              <br className="hidden sm:inline" /> you instantly
+              <br className="hidden sm:inline" /> command palettes
             </h3>
             <p className="mt-3 text-sm sm:text-base text-gray-500 max-w-md leading-relaxed font-sans">
-              Hit Cmd/Ctrl + Enter and Vesper projects syntax-validated code, complexity proofs, and verbal
-              explanations directly on your private HUD.
+              Press Cmd/Ctrl + Enter to inspect complexity notes, refactor patterns, and local-first state
+              snippets without leaving your keyboard.
             </p>
           </div>
 
@@ -192,7 +191,7 @@ export const Features: React.FC = () => {
               </div>
               <span className="flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded bg-white/10 group-hover:bg-white/20 transition-colors">
                 <ChevronDown className={`size-3.5 text-gray-300 transition-transform ${isHudOpen ? '' : 'rotate-180'}`} />
-                <span>Candidate HUD</span>
+                <span>Command HUD</span>
               </span>
               <span className="size-5 rounded-full bg-white/10 flex items-center justify-center">
                 <span className={`size-2 rounded-xs transition-colors ${isHudOpen ? 'bg-emerald-400 animate-pulse' : 'bg-zinc-400'}`}></span>
@@ -209,25 +208,25 @@ export const Features: React.FC = () => {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 8, scale: 0.98 }}
                 transition={{ duration: 0.2 }}
-                className="cluely-dark-hud p-3 sm:p-4 text-white shadow-2xl rounded-2xl"
+                className="vesper-dark-hud p-3 sm:p-4 text-white shadow-2xl rounded-2xl"
               >
                 {/* Header with status badge & time complexity */}
                 <div className="flex flex-wrap items-center justify-between gap-1.5 mb-2">
                   <div className="flex items-center gap-1 text-[10px] text-emerald-400 font-mono">
                     <Check className="size-3.5 text-emerald-400 shrink-0" />
                     <span className="truncate max-w-[210px] sm:max-w-none">
-                      {activeTab === 'optimal' && '100% Tests Passed (18/18)'}
-                      {activeTab === 'say' && 'Verbal Pitch Formulation'}
-                      {activeTab === 'edge' && 'Critical Edge Case Guardrails'}
-                      {activeTab === 'system' && 'Distributed High-Scale Cache'}
+                      {activeTab === 'optimal' && 'Unit Tests Passed (18/18)'}
+                      {activeTab === 'refactor' && 'Typed Helper Extraction'}
+                      {activeTab === 'edge' && 'Boundary Case Guardrails'}
+                      {activeTab === 'state' && 'Local-First State Hydration'}
                     </span>
                   </div>
                   <span className="px-2 py-0.5 rounded-md bg-blue-600 text-white text-[9px] sm:text-[10px] font-semibold flex items-center gap-1 shrink-0">
                     <Zap className="size-2.5" />
                     {activeTab === 'optimal' && 'O(1) Time'}
-                    {activeTab === 'say' && 'Speech'}
+                    {activeTab === 'refactor' && 'Refactor'}
                     {activeTab === 'edge' && '4 Cases'}
-                    {activeTab === 'system' && 'Scale'}
+                    {activeTab === 'state' && 'Local'}
                   </span>
                 </div>
 
@@ -235,7 +234,7 @@ export const Features: React.FC = () => {
                 <div className="text-xs text-gray-200 leading-relaxed font-mono bg-black/40 p-2.5 rounded-lg border border-white/10 min-h-[90px] overflow-hidden">
                   {customResponse ? (
                     <div className="text-blue-200 font-sans text-[11px] leading-snug">
-                      <span className="text-amber-300 font-mono text-[10px] block mb-1">⚡ Instant Synthesis:</span>
+                      <span className="text-amber-300 font-mono text-[10px] block mb-1">⚡ Command Result:</span>
                       {customResponse}
                     </div>
                   ) : activeTab === 'optimal' ? (
@@ -251,9 +250,9 @@ export const Features: React.FC = () => {
                       <br />
                       &nbsp;&nbsp;&nbsp;&nbsp;<span className="text-purple-300">return</span> self.cache[key].val
                     </p>
-                  ) : activeTab === 'say' ? (
-                    <p className="font-sans text-[11px] text-zinc-200 italic">
-                      "I'll implement an LRU Cache with O(1) get and put. Standard lists require O(n) eviction searches, so I'll pair a hash map with a doubly linked list using sentinel head and tail nodes to eliminate edge cases."
+                  ) : activeTab === 'refactor' ? (
+                    <p className="font-sans text-[11px] text-zinc-200">
+                      Extract sentinel head and tail nodes into a typed DoublyLinkedList helper so pointer splicing stays isolated, null-safe, and easy to unit test.
                     </p>
                   ) : activeTab === 'edge' ? (
                     <div className="font-sans text-[10px] text-zinc-300 space-y-1">
@@ -263,9 +262,9 @@ export const Features: React.FC = () => {
                     </div>
                   ) : (
                     <div className="font-sans text-[10px] text-zinc-300 space-y-1">
-                      <div>• <span className="text-cyan-300">Consistent Hashing:</span> Shard across Redis nodes with virtual partitions.</div>
-                      <div>• <span className="text-cyan-300">Bloom Filter:</span> Reject non-existent keys upfront to prevent cache stampedes.</div>
-                      <div>• <span className="text-cyan-300">Eviction Policy:</span> Volatile-LRU with async write-back persistence.</div>
+                      <div>• <span className="text-cyan-300">Synchronous Hydration:</span> Restore tabs & HUD state from localStorage on mount.</div>
+                      <div>• <span className="text-cyan-300">Optimistic Motion:</span> Spring transitions run on GPU layers without waiting on network.</div>
+                      <div>• <span className="text-cyan-300">Zero Clutter:</span> Keyboard toggles cleanly persist focus preferences.</div>
                     </div>
                   )}
                 </div>
@@ -295,17 +294,17 @@ export const Features: React.FC = () => {
                     whileTap={{ scale: 0.95 }}
                     onClick={(e) => {
                       e.stopPropagation();
-                      setActiveTab('say');
+                      setActiveTab('refactor');
                       setCustomResponse(null);
                     }}
                     className={`flex items-center gap-1 px-2.5 py-1 rounded-md transition-all cursor-pointer ${
-                      activeTab === 'say' && !customResponse
+                      activeTab === 'refactor' && !customResponse
                         ? 'bg-blue-600/40 text-blue-200 border border-blue-400/40 font-semibold'
                         : 'bg-white/10 hover:bg-white/20 text-gray-300'
                     }`}
                   >
                     <Wand2 className="size-3.5 text-amber-300" />
-                    <span>What to say</span>
+                    <span>Refactor</span>
                   </motion.button>
 
                   <motion.button
@@ -323,7 +322,7 @@ export const Features: React.FC = () => {
                     }`}
                   >
                     <MessageSquare className="size-3.5 text-emerald-400" />
-                    <span>Edge Cases</span>
+                    <span>Test Cases</span>
                   </motion.button>
 
                   <motion.button
@@ -331,17 +330,17 @@ export const Features: React.FC = () => {
                     whileTap={{ scale: 0.95 }}
                     onClick={(e) => {
                       e.stopPropagation();
-                      setActiveTab('system');
+                      setActiveTab('state');
                       setCustomResponse(null);
                     }}
                     className={`flex items-center gap-1 px-2.5 py-1 rounded-md transition-all cursor-pointer ${
-                      activeTab === 'system' && !customResponse
+                      activeTab === 'state' && !customResponse
                         ? 'bg-blue-600/40 text-blue-200 border border-blue-400/40 font-semibold'
                         : 'bg-white/10 hover:bg-white/20 text-gray-300'
                     }`}
                   >
                     <RefreshCw className="size-3.5 text-cyan-400" />
-                    <span>System Design</span>
+                    <span>Local-First</span>
                   </motion.button>
                 </div>
 
@@ -354,7 +353,7 @@ export const Features: React.FC = () => {
                     type="text"
                     value={customQuery}
                     onChange={(e) => setCustomQuery(e.target.value)}
-                    placeholder="Ask about time complexity or ⌘↵..."
+                    placeholder="Run a workspace command or press ⌘↵..."
                     className="w-full bg-transparent px-1.5 text-[11px] text-white placeholder-zinc-500 outline-none font-sans"
                   />
                   <motion.button
@@ -378,7 +377,7 @@ export const Features: React.FC = () => {
               >
                 <div className="flex items-center justify-center gap-2 text-zinc-300">
                   <EyeOff className="size-4 text-zinc-400" />
-                  <span>Candidate HUD Minimized</span>
+                  <span>Command HUD Minimized</span>
                 </div>
                 <button
                   onClick={() => setIsHudOpen(true)}

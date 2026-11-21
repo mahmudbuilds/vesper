@@ -1,22 +1,22 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { COMPATIBLE_PLATFORMS } from '../data/content';
+import { WORKSPACE_INTEGRATIONS } from '../data/content';
 import { Layers } from 'lucide-react';
 
-const SUPPORTED_LANGUAGES = [
-  { name: 'Python 3.14 AST', color: 'bg-yellow-400' },
-  { name: 'C++ 26', color: 'bg-blue-600' },
-  { name: 'Go 1.27', color: 'bg-cyan-400' },
-  { name: 'TypeScript 7.0', color: 'bg-amber-400' },
-  { name: 'Rust 1.98', color: 'bg-orange-600' },
-  { name: 'Java 26', color: 'bg-red-500' },
-  { name: 'C# 14 / .NET 10', color: 'bg-purple-600' },
-  { name: 'PostgreSQL 18', color: 'bg-sky-600' },
+const CORE_PRIMITIVES = [
+  { name: 'React 19', color: 'bg-sky-400' },
+  { name: 'TypeScript', color: 'bg-blue-600' },
+  { name: 'Tailwind CSS', color: 'bg-cyan-400' },
+  { name: 'Motion Springs', color: 'bg-indigo-500' },
+  { name: 'Vite 6', color: 'bg-purple-500' },
+  { name: 'Local-First Storage', color: 'bg-emerald-500' },
+  { name: 'GPU Compositing', color: 'bg-amber-400' },
+  { name: '60 FPS Pipeline', color: 'bg-rose-500' },
 ];
 
 export const Benchmarks: React.FC = () => {
-  const marqueeItems = [...COMPATIBLE_PLATFORMS, ...COMPATIBLE_PLATFORMS, ...COMPATIBLE_PLATFORMS];
-  const languageItems = [...SUPPORTED_LANGUAGES, ...SUPPORTED_LANGUAGES, ...SUPPORTED_LANGUAGES];
+  const marqueeItems = [...WORKSPACE_INTEGRATIONS, ...WORKSPACE_INTEGRATIONS, ...WORKSPACE_INTEGRATIONS];
+  const languageItems = [...CORE_PRIMITIVES, ...CORE_PRIMITIVES, ...CORE_PRIMITIVES];
 
   return (
     <section
@@ -31,10 +31,10 @@ export const Benchmarks: React.FC = () => {
       >
         <span className="text-xs font-bold tracking-widest text-[#497EE9] uppercase inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 mb-3">
           <Layers className="size-3 text-[#497EE9]" />
-          Universal Runtime Compatibility
+          Developer Ecosystem & Stack
         </span>
         <h3 className="text-xl sm:text-2xl md:text-3xl font-semibold text-gray-900 mb-6 sm:mb-8 px-2">
-          Compatible with every interview platform & language
+          Built to feel native alongside modern developer tools
         </h3>
       </motion.div>
 
