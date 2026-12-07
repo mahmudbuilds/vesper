@@ -17,6 +17,12 @@ export const AppleLogo: React.FC<IconProps> = ({ className = 'size-4 shrink-0 fi
   </svg>
 );
 
+export const WindowsLogo: React.FC<IconProps> = ({ className = 'size-4 shrink-0 fill-current', ...props }) => (
+  <svg className={className} viewBox="0 0 24 24" {...props}>
+    <path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801" />
+  </svg>
+);
+
 export const WaveSoundIcon: React.FC<IconProps> = ({ className, ...props }) => (
   <svg xmlns="http://www.w3.org/2000/svg" width="14" height="19" viewBox="0 0 14 19" fill="none" className={className} {...props}>
     <line x1="1" y1="6" x2="1" y2="13" stroke="white" strokeWidth="2" strokeLinecap="round" />

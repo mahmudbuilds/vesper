@@ -11,7 +11,7 @@ import { Footer } from './components/Footer';
 export const App: React.FC = () => {
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-white text-[#19191D] font-sans antialiased overflow-x-clip selection:bg-[#497EE9]/20 selection:text-[#19191D]">
+      <div className="min-h-screen bg-white text-[#19191D] font-sans antialiased overflow-x-clip selection:bg-[#497EE9]/25 selection:text-[#19191D]">
         <Navbar />
         <main>
           <Hero />

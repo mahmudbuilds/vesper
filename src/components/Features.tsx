@@ -1,67 +1,104 @@
 import React, { useState, useEffect, useRef, memo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-  Cpu,
-  Check,
-  ChevronDown,
-  Gauge,
-  GitBranch,
-  CheckCircle2,
-  HardDrive,
-  EyeOff,
-  ArrowUp,
-  Terminal,
-} from 'lucide-react';
+import { Cpu, Sparkles, Check, ChevronDown, Wand2, MessageSquare, RefreshCw, Zap, EyeOff } from 'lucide-react';
 import { VesperLogo, WaveSoundIcon } from './BrandIcons';
 
-// Precomputed deterministic bar parameters for GPU-only scaleY waveform (zero JS timers)
-const WAVE_BARS = Array.from({ length: 28 }, (_, i) => {
-  const norm = Math.sin((i / 27) * Math.PI);
-  const peak = Number((0.35 + norm * 0.62 * (0.75 + 0.25 * Math.sin(i * 1.4))).toFixed(2));
-  const duration = Number((1.15 + ((i * 7) % 5) * 0.14).toFixed(2));
-  const delay = Number((-(i * 0.09)).toFixed(2));
-  return { peak, duration, delay };
-});
+const BAR_COUNT = 36;
+const BAR_INDICES = Array.from({ length: BAR_COUNT }, (_, i) => i);
 
-// Pure CSS GPU-composited waveform that automatically pauses when scrolled offscreen
+// Pure 60/120fps rAF GPU-composited Wave Visualizer (scaleY + opacity on refs, zero React re-renders, pauses offscreen)
 const AudioWaveVisualizer: React.FC = memo(() => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [isVisible, setIsVisible] = useState(true);
+  const barRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   useEffect(() => {
-    const el = containerRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const container = containerRef.current;
+    if (!container) return;
 
-    const observer = new IntersectionObserver(
-      ([entry]) => setIsVisible(entry.isIntersecting),
-      { threshold: 0.05 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let rafId = 0;
+    let isVisible = true;
+    let phase = 0;
+    let lastTime = 0;
+
+    const renderFrame = (time: number) => {
+      if (!isVisible) return;
+      const dt = lastTime ? Math.min((time - lastTime) / 1000, 0.05) : 0.016;
+      lastTime = time;
+      phase += dt * 3.1;
+
+      for (let idx = 0; idx < BAR_COUNT; idx++) {
+        const el = barRefs.current[idx];
+        if (!el) continue;
+        const wave =
+          Math.sin(phase + idx * 0.32) * 0.35 +
+          Math.cos(phase * 0.7 + idx * 0.15) * 0.2 +
+          0.5;
+        const scale = Math.max(0.14, Math.min(1, wave * 0.96));
+        const opacity = 0.35 + wave * 0.65;
+        el.style.transform = `scaleY(${scale.toFixed(3)})`;
+        el.style.opacity = opacity.toFixed(3);
+      }
+
+      rafId = requestAnimationFrame(renderFrame);
+    };
+
+    if (prefersReduced) {
+      for (let idx = 0; idx < BAR_COUNT; idx++) {
+        const el = barRefs.current[idx];
+        if (!el) continue;
+        const wave = Math.sin(idx * 0.32) * 0.35 + Math.cos(idx * 0.15) * 0.2 + 0.5;
+        el.style.transform = `scaleY(${Math.max(0.2, Math.min(0.92, wave)).toFixed(2)})`;
+        el.style.opacity = '0.75';
+      }
+      return;
+    }
+
+    const observer =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            ([entry]) => {
+              isVisible = entry.isIntersecting;
+              if (isVisible && !rafId) {
+                lastTime = 0;
+                rafId = requestAnimationFrame(renderFrame);
+              } else if (!isVisible && rafId) {
+                cancelAnimationFrame(rafId);
+                rafId = 0;
+              }
+            },
+            { threshold: 0.05 }
+          )
+        : null;
+
+    observer?.observe(container);
+    rafId = requestAnimationFrame(renderFrame);
+
+    return () => {
+      observer?.disconnect();
+      if (rafId) cancelAnimationFrame(rafId);
+    };
   }, []);
 
   return (
     <div
       ref={containerRef}
       id="audio-bars-row"
-      aria-hidden="true"
-      className={`flex items-center justify-center gap-1.5 mt-6 sm:mt-8 px-2 sm:px-4 h-12 max-w-full overflow-hidden ${
-        isVisible ? '' : 'wave-paused'
-      }`}
+      className="flex items-center justify-center gap-1 sm:gap-1.5 mt-6 sm:mt-8 px-2 sm:px-4 h-12 max-w-full overflow-hidden"
     >
-      {WAVE_BARS.map((bar, i) => (
-        <span
+      {BAR_INDICES.map((i) => (
+        <div
           key={i}
-          className={`wave-bar w-1 sm:w-1.5 h-full rounded-full bg-white/85 ${
-            i >= 20 ? 'hidden min-[480px]:block' : ''
+          ref={(el) => {
+            barRefs.current[i] = el;
+          }}
+          className={`w-1 sm:w-1.5 h-full rounded-full bg-white/90 origin-center will-change-transform ${
+            i >= 22 ? 'hidden min-[480px]:block' : ''
           }`}
-          style={
-            {
-              '--bar-peak': bar.peak,
-              '--bar-duration': `${bar.duration}s`,
-              '--bar-delay': `${bar.delay}s`,
-            } as React.CSSProperties
-          }
+          style={{ transform: 'scaleY(0.25)', opacity: 0.6 }}
         />
       ))}
     </div>
@@ -70,8 +107,8 @@ const AudioWaveVisualizer: React.FC = memo(() => {
 
 AudioWaveVisualizer.displayName = 'AudioWaveVisualizer';
 
-// Isolated timer so 1-second ticks never re-render the parent Features section
-const SessionTimer: React.FC = memo(() => {
+// Isolated session counter so 1-second ticks never re-render parent Features cards
+const SessionCounter: React.FC = memo(() => {
   const [seconds, setSeconds] = useState(5);
 
   useEffect(() => {
@@ -93,7 +130,7 @@ const SessionTimer: React.FC = memo(() => {
   );
 });
 
-SessionTimer.displayName = 'SessionTimer';
+SessionCounter.displayName = 'SessionCounter';
 
 export const Features: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'optimal' | 'refactor' | 'edge' | 'state'>('optimal');
@@ -103,121 +140,145 @@ export const Features: React.FC = () => {
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const trimmed = customQuery.trim();
-    if (!trimmed) return;
-    setCustomResponse(`Indexed "${trimmed}" locally with O(1) lookup and synced to workspace state.`);
+    if (!customQuery.trim()) return;
+    setCustomResponse(`Command Output for "${customQuery}": Indexed locally with O(1) lookup and synced to workspace state.`);
     setCustomQuery('');
   };
 
   return (
-    <section id="features" className="py-20 sm:py-24 max-w-6xl mx-auto px-4 sm:px-6 bg-white">
-      <div className="mb-10 sm:mb-12 text-left max-w-2xl">
-        <h2 className="text-3xl sm:text-5xl font-semibold tracking-[-0.025em] text-[#19191D] text-balance">
+    <section id="features" className="py-24 max-w-6xl mx-auto px-4 sm:px-6 bg-white overflow-hidden">
+      <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-40px" }}
+        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+        className="mb-12 text-left"
+      >
+        <span className="text-xs font-bold uppercase tracking-wider text-blue-600 mb-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200">
+          <Zap className="size-3 text-blue-600" />
+          Keyboard-First Workflow
+        </span>
+        <h2 className="text-3xl sm:text-5xl font-semibold tracking-tight text-[#19191D] mt-2">
           Built for low-latency developer flow
         </h2>
-        <p className="mt-3 text-base sm:text-lg text-[#525B70] leading-relaxed">
-          Compositor-only motion primitives and an inline command surface that stays out of the way until you summon it.
-        </p>
-      </div>
+      </motion.div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
-        {/* Card 1: Fluid spring physics & isolated signal visualizer */}
-        <div className="blue-listen-card p-5 sm:p-8 md:p-9 text-white flex flex-col justify-between min-h-[430px] sm:min-h-[450px] relative overflow-hidden">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        {/* Card 1: Fluid spring physics & live telemetry visualizer (Blue Card) */}
+        <motion.div
+          initial={{ opacity: 0, x: -40 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          whileHover={{ y: -5 }}
+          viewport={{ once: true, margin: "-40px" }}
+          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+          className="blue-listen-card p-5 sm:p-8 md:p-9 text-white flex flex-col justify-between min-h-[440px] sm:min-h-[460px] relative overflow-hidden shadow-2xl hover:shadow-blue-500/30 cursor-pointer"
+        >
+          {/* Subtle light highlight (pre-feathered radial gradient, zero blur filter) */}
+          <div
+            className="absolute -top-24 -right-24 w-72 h-72 pointer-events-none"
+            style={{ background: 'radial-gradient(closest-side, rgba(255,255,255,0.16), transparent 100%)' }}
+          />
+
           <div>
             <h3 className="text-xl sm:text-2xl font-semibold tracking-tight leading-snug">
               Vesper{' '}
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-xs sm:text-sm font-sans align-middle font-normal">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-sm border border-white/30 text-xs sm:text-sm font-sans align-middle font-normal shadow-sm">
                 <WaveSoundIcon />
                 <span>responds</span>
               </span>{' '}
-              to every keystroke immediately
+              to every keystroke instantly
             </h3>
-            <p className="mt-3 text-sm sm:text-base text-white/85 max-w-md leading-relaxed font-sans">
-              Spring-damped state changes and isolated signal indicators run strictly on transform and opacity layers,
-              pausing automatically when offscreen.
+            <p className="mt-3 text-sm sm:text-base text-white/90 max-w-md leading-relaxed font-sans">
+              A fluid command surface with spring-damped transitions, isolated signal visualizers, and
+              zero-jank updates on the GPU compositor.
             </p>
           </div>
 
-          {/* Center: Isolated session timer & pure-CSS scaleY visualizer */}
+          {/* Center: Session uptime & isolated telemetry bars */}
           <div className="my-auto py-8 text-center">
-            <SessionTimer />
-            <div className="flex items-center justify-center gap-2 mt-2 text-sm text-white/85 font-medium">
-              <span className="size-1.5 rounded-full bg-emerald-300" />
-              <span>Compositor Signal Monitor</span>
+            <SessionCounter />
+            <div className="flex items-center justify-center gap-2 mt-2 text-sm text-white/90 font-medium">
+              <span className="size-2 rounded-full bg-emerald-300 animate-ping"></span>
+              <span>Spring Physics & Frame Telemetry</span>
             </div>
 
+            {/* Dynamic Visualizer Bars Row (rAF GPU scaleY, paused offscreen) */}
             <AudioWaveVisualizer />
           </div>
 
-          {/* Bottom Bar */}
-          <div className="h-12 w-full rounded-xl bg-black/20 border border-white/10 flex items-center justify-between px-3.5 text-xs font-sans text-white/85">
-            <span className="flex items-center gap-2">
-              <Cpu className="size-3.5 text-blue-200" />
-              <span>Transform & Opacity Only</span>
+          {/* Bottom Telemetry Bar */}
+          <div className="h-14 w-full rounded-2xl bg-black/20 backdrop-blur-sm border border-white/10 flex items-center justify-between px-3 sm:px-4 text-[11px] sm:text-xs font-sans text-white/80">
+            <span className="flex items-center gap-1.5">
+              <Cpu className="size-3.5 text-indigo-300" />
+              <span>GPU Composited Pipeline</span>
             </span>
-            <span className="text-emerald-200 font-medium font-mono tabular-nums">
-              Zero Layout Reflow
+            <span className="text-emerald-300 font-semibold font-mono flex items-center gap-1">
+              <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              60 FPS · 16.6ms budget
             </span>
           </div>
-        </div>
+        </motion.div>
 
-        {/* Card 2: Interactive Command Palette HUD */}
-        <div className="gray-assist-card p-5 sm:p-8 md:p-9 text-[#19191D] flex flex-col justify-between min-h-[430px] sm:min-h-[450px] relative overflow-hidden">
+        {/* Card 2: Interactive Command Palette HUD (Gray Bento Card) */}
+        <motion.div
+          initial={{ opacity: 0, x: 40 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          whileHover={{ y: -5 }}
+          viewport={{ once: true, margin: "-40px" }}
+          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+          className="gray-assist-card p-5 sm:p-8 md:p-9 text-[#19191D] flex flex-col justify-between min-h-[440px] sm:min-h-[460px] relative overflow-hidden shadow-xl hover:shadow-2xl cursor-pointer"
+        >
           <div>
             <h3 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#19191D] leading-snug">
               Summon context with{' '}
               <span className="whitespace-nowrap">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/80 border border-black/10 text-xs sm:text-sm font-sans align-middle text-[#19191D] font-normal">
-                  <Terminal className="size-3.5 text-blue-600" />
-                  <span>keyboard</span>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/70 backdrop-blur-xl border border-black/10 text-xs sm:text-sm font-sans align-middle text-[#19191D] font-normal">
+                  <Sparkles className="size-3.5 text-blue-500" />
+                  <span>instant</span>
                 </span>
               </span>
               <br className="hidden sm:inline" /> command palettes
             </h3>
-            <p className="mt-3 text-sm sm:text-base text-[#525B70] max-w-md leading-relaxed font-sans">
-              Inspect complexity notes, refactor patterns, and boundary test cases from a single dismissible panel.
+            <p className="mt-3 text-sm sm:text-base text-gray-500 max-w-md leading-relaxed font-sans">
+              Press Cmd/Ctrl + Enter to inspect complexity notes, refactor patterns, and local-first state
+              snippets without leaving your keyboard.
             </p>
           </div>
 
-          {/* Capsule Toggle */}
+          {/* Floating Capsule Controller (Clickable to toggle HUD!) */}
           <div className="flex justify-center my-4">
             <button
-              type="button"
               onClick={() => setIsHudOpen((prev) => !prev)}
-              aria-expanded={isHudOpen}
-              className="flex items-center gap-2 px-3.5 py-1.5 rounded-full capsule-pill text-white text-xs border border-white/15 hover:border-white/30 transition-[border-color,transform] duration-150 cursor-pointer active:scale-95"
-              title={isHudOpen ? 'Collapse Command HUD' : 'Expand Command HUD'}
+              className="flex items-center gap-2 px-3.5 py-1.5 rounded-full capsule-pill text-white text-xs shadow-lg border border-white/20 hover:border-white/40 transition-all cursor-pointer group active:scale-95"
+              title={isHudOpen ? "Click to collapse HUD" : "Click to expand HUD"}
             >
-              <div className="size-5 rounded-full bg-white/15 flex items-center justify-center text-white">
+              <div className="size-5 rounded-full bg-white/20 flex items-center justify-center text-white">
                 <VesperLogo className="size-3.5 shrink-0 fill-current" />
               </div>
-              <span className="flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded bg-white/10">
-                <ChevronDown
-                  className={`size-3.5 text-zinc-300 transition-transform duration-200 ${
-                    isHudOpen ? '' : 'rotate-180'
-                  }`}
-                />
+              <span className="flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded bg-white/10 group-hover:bg-white/20 transition-colors">
+                <ChevronDown className={`size-3.5 text-gray-300 transition-transform ${isHudOpen ? '' : 'rotate-180'}`} />
                 <span>Command HUD</span>
               </span>
               <span className="size-5 rounded-full bg-white/10 flex items-center justify-center">
-                <span className={`size-2 rounded-full transition-colors ${isHudOpen ? 'bg-emerald-400' : 'bg-zinc-500'}`} />
+                <span className={`size-2 rounded-xs transition-colors ${isHudOpen ? 'bg-emerald-400 animate-pulse' : 'bg-zinc-400'}`}></span>
               </span>
             </button>
           </div>
 
-          {/* Dark Overlay Widget */}
+          {/* Translucent Dark Overlay Widget with dynamic tab switching */}
           <AnimatePresence mode="wait">
             {isHudOpen ? (
               <motion.div
                 key="hud-open"
-                initial={{ opacity: 0, y: 6, scale: 0.985 }}
+                initial={{ opacity: 0, y: 8, scale: 0.98 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 6, scale: 0.985 }}
-                transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-                className="vesper-dark-hud p-3 sm:p-4 text-white rounded-2xl"
+                exit={{ opacity: 0, y: 8, scale: 0.98 }}
+                transition={{ duration: 0.2 }}
+                className="vesper-dark-hud p-3 sm:p-4 text-white shadow-2xl rounded-2xl"
               >
+                {/* Header with status badge & time complexity */}
                 <div className="flex flex-wrap items-center justify-between gap-1.5 mb-2">
-                  <div className="flex items-center gap-1.5 text-[10px] text-emerald-400 font-mono">
+                  <div className="flex items-center gap-1 text-[10px] text-emerald-400 font-mono">
                     <Check className="size-3.5 text-emerald-400 shrink-0" />
                     <span className="truncate max-w-[210px] sm:max-w-none">
                       {activeTab === 'optimal' && 'Unit Tests Passed (18/18)'}
@@ -226,7 +287,8 @@ export const Features: React.FC = () => {
                       {activeTab === 'state' && 'Local-First State Hydration'}
                     </span>
                   </div>
-                  <span className="px-2 py-0.5 rounded-md bg-blue-600/90 text-white text-[10px] font-medium font-mono shrink-0">
+                  <span className="px-2 py-0.5 rounded-md bg-blue-600 text-white text-[9px] sm:text-[10px] font-semibold flex items-center gap-1 shrink-0">
+                    <Zap className="size-2.5" />
                     {activeTab === 'optimal' && 'O(1) Time'}
                     {activeTab === 'refactor' && 'Refactor'}
                     {activeTab === 'edge' && '4 Cases'}
@@ -234,11 +296,11 @@ export const Features: React.FC = () => {
                   </span>
                 </div>
 
-                {/* Tab Content */}
-                <div className="text-xs text-zinc-200 leading-relaxed font-mono bg-black/40 p-2.5 rounded-lg border border-white/10 min-h-[90px] overflow-hidden">
+                {/* Dynamic Content Pane based on activeTab */}
+                <div className="text-xs text-gray-200 leading-relaxed font-mono bg-black/40 p-2.5 rounded-lg border border-white/10 min-h-[90px] overflow-hidden">
                   {customResponse ? (
                     <div className="text-blue-200 font-sans text-[11px] leading-snug">
-                      <span className="text-zinc-400 font-mono text-[10px] block mb-1">Command Result</span>
+                      <span className="text-amber-300 font-mono text-[10px] block mb-1">⚡ Command Result:</span>
                       {customResponse}
                     </div>
                   ) : activeTab === 'optimal' ? (
@@ -256,113 +318,143 @@ export const Features: React.FC = () => {
                     </p>
                   ) : activeTab === 'refactor' ? (
                     <p className="font-sans text-[11px] text-zinc-200">
-                      Extract sentinel head and tail nodes into a typed DoublyLinkedList helper so pointer splicing
-                      stays isolated, null-safe, and straightforward to unit test.
+                      Extract sentinel head and tail nodes into a typed DoublyLinkedList helper so pointer splicing stays isolated, null-safe, and easy to unit test.
                     </p>
                   ) : activeTab === 'edge' ? (
-                    <div className="font-sans text-[11px] text-zinc-300 space-y-1">
-                      <div>
-                        <span className="text-emerald-300 font-medium">Capacity = 1:</span> Evict oldest entry on next insert.
-                      </div>
-                      <div>
-                        <span className="text-emerald-300 font-medium">Key Update:</span> Overwrite value and refresh recency.
-                      </div>
-                      <div>
-                        <span className="text-emerald-300 font-medium">Sentinel Safety:</span> Protect head and tail nodes.
-                      </div>
+                    <div className="font-sans text-[10px] text-zinc-300 space-y-1">
+                      <div>• <span className="text-emerald-300">Capacity = 1:</span> Evict oldest entry immediately on next insert.</div>
+                      <div>• <span className="text-emerald-300">Key Update:</span> Overwrite value & bump node recency without size increment.</div>
+                      <div>• <span className="text-emerald-300">Sentinel Safety:</span> Protect dummy head & tail from deletion.</div>
                     </div>
                   ) : (
-                    <div className="font-sans text-[11px] text-zinc-300 space-y-1">
-                      <div>
-                        <span className="text-cyan-300 font-medium">Synchronous Hydration:</span> Restore tabs and HUD visibility on mount.
-                      </div>
-                      <div>
-                        <span className="text-cyan-300 font-medium">Compositor Motion:</span> Animate transforms without waiting on layout.
-                      </div>
-                      <div>
-                        <span className="text-cyan-300 font-medium">Persistent Focus:</span> Keyboard toggles save workspace preferences.
-                      </div>
+                    <div className="font-sans text-[10px] text-zinc-300 space-y-1">
+                      <div>• <span className="text-cyan-300">Synchronous Hydration:</span> Restore tabs & HUD state from localStorage on mount.</div>
+                      <div>• <span className="text-cyan-300">Optimistic Motion:</span> Spring transitions run on GPU layers without waiting on network.</div>
+                      <div>• <span className="text-cyan-300">Zero Clutter:</span> Keyboard toggles cleanly persist focus preferences.</div>
                     </div>
                   )}
                 </div>
 
-                {/* Scenario Filter Tabs */}
-                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 pt-3 pb-2 text-[10px]">
-                  {(
-                    [
-                      { id: 'optimal', label: 'O(1) Time', Icon: Gauge, iconColor: 'text-blue-400' },
-                      { id: 'refactor', label: 'Refactor', Icon: GitBranch, iconColor: 'text-amber-300' },
-                      { id: 'edge', label: 'Test Cases', Icon: CheckCircle2, iconColor: 'text-emerald-400' },
-                      { id: 'state', label: 'Local-First', Icon: HardDrive, iconColor: 'text-cyan-400' },
-                    ] as const
-                  ).map(({ id, label, Icon, iconColor }) => {
-                    const selected = activeTab === id && !customResponse;
-                    return (
-                      <button
-                        type="button"
-                        key={id}
-                        onClick={() => {
-                          setActiveTab(id);
-                          setCustomResponse(null);
-                        }}
-                        className={`flex items-center gap-1 px-2.5 py-1 rounded-md transition-colors cursor-pointer active:scale-95 ${
-                          selected
-                            ? 'bg-blue-600/35 text-blue-100 border border-blue-400/40 font-medium'
-                            : 'bg-white/10 hover:bg-white/15 text-zinc-300 border border-transparent'
-                        }`}
-                      >
-                        <Icon className={`size-3 ${iconColor}`} />
-                        <span>{label}</span>
-                      </button>
-                    );
-                  })}
+                {/* Interactive scenario filter pills */}
+                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 pt-3 pb-2 text-[10px] text-gray-400">
+                  <motion.button
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setActiveTab('optimal');
+                      setCustomResponse(null);
+                    }}
+                    className={`flex items-center gap-1 px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
+                      activeTab === 'optimal' && !customResponse
+                        ? 'bg-blue-600/40 text-blue-200 border border-blue-400/40 font-semibold'
+                        : 'bg-white/10 hover:bg-white/20 text-gray-300'
+                    }`}
+                  >
+                    <Sparkles className="size-3.5 text-blue-400" />
+                    <span>O(1) Time</span>
+                  </motion.button>
+
+                  <motion.button
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setActiveTab('refactor');
+                      setCustomResponse(null);
+                    }}
+                    className={`flex items-center gap-1 px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
+                      activeTab === 'refactor' && !customResponse
+                        ? 'bg-blue-600/40 text-blue-200 border border-blue-400/40 font-semibold'
+                        : 'bg-white/10 hover:bg-white/20 text-gray-300'
+                    }`}
+                  >
+                    <Wand2 className="size-3.5 text-amber-300" />
+                    <span>Refactor</span>
+                  </motion.button>
+
+                  <motion.button
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setActiveTab('edge');
+                      setCustomResponse(null);
+                    }}
+                    className={`flex items-center gap-1 px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
+                      activeTab === 'edge' && !customResponse
+                        ? 'bg-blue-600/40 text-blue-200 border border-blue-400/40 font-semibold'
+                        : 'bg-white/10 hover:bg-white/20 text-gray-300'
+                    }`}
+                  >
+                    <MessageSquare className="size-3.5 text-emerald-400" />
+                    <span>Test Cases</span>
+                  </motion.button>
+
+                  <motion.button
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setActiveTab('state');
+                      setCustomResponse(null);
+                    }}
+                    className={`flex items-center gap-1 px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
+                      activeTab === 'state' && !customResponse
+                        ? 'bg-blue-600/40 text-blue-200 border border-blue-400/40 font-semibold'
+                        : 'bg-white/10 hover:bg-white/20 text-gray-300'
+                    }`}
+                  >
+                    <RefreshCw className="size-3.5 text-cyan-400" />
+                    <span>Local-First</span>
+                  </motion.button>
                 </div>
 
-                {/* Command Query Form */}
+                {/* Functional Search Query Form */}
                 <form
                   onSubmit={handleSearchSubmit}
-                  className="rounded-xl border border-white/15 bg-black/45 p-1.5 flex items-center justify-between text-[11px] gap-2 focus-within:border-blue-400/50 transition-colors"
+                  className="rounded-xl border border-white/15 bg-black/40 p-1.5 flex items-center justify-between text-[11px] text-white/60 gap-2"
                 >
                   <input
                     type="text"
                     value={customQuery}
                     onChange={(e) => setCustomQuery(e.target.value)}
-                    placeholder="Run a workspace command..."
+                    placeholder="Run a workspace command or press ⌘↵..."
                     className="w-full bg-transparent px-1.5 text-[11px] text-white placeholder-zinc-500 outline-none font-sans"
                   />
-                  <button
+                  <motion.button
+                    whileHover={{ scale: 1.12 }}
+                    whileTap={{ scale: 0.9 }}
                     type="submit"
                     aria-label="Submit Query"
-                    className="size-6 rounded-full bg-blue-600 hover:bg-blue-500 active:scale-95 flex items-center justify-center text-white shrink-0 cursor-pointer transition-[background-color,transform] duration-150"
+                    className="size-6 rounded-full bg-blue-600 hover:bg-blue-500 active:bg-blue-700 flex items-center justify-center text-white text-[10px] shrink-0 cursor-pointer shadow-md shadow-blue-500/40 transition-colors"
                   >
-                    <ArrowUp className="size-3.5 stroke-[2.5]" />
-                  </button>
+                    ▶
+                  </motion.button>
                 </form>
               </motion.div>
             ) : (
               <motion.div
                 key="hud-closed"
-                initial={{ opacity: 0, scale: 0.98 }}
+                initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.98 }}
-                transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
-                className="p-5 rounded-2xl bg-[#19191D]/90 border border-black/10 text-center text-zinc-300 text-xs"
+                exit={{ opacity: 0, scale: 0.95 }}
+                className="p-4 rounded-2xl bg-black/30 border border-white/10 text-center text-zinc-400 text-xs"
               >
-                <div className="flex items-center justify-center gap-2 text-white font-medium">
+                <div className="flex items-center justify-center gap-2 text-zinc-300">
                   <EyeOff className="size-4 text-zinc-400" />
                   <span>Command HUD Minimized</span>
                 </div>
                 <button
-                  type="button"
                   onClick={() => setIsHudOpen(true)}
-                  className="mt-2 text-[11px] text-blue-300 hover:text-blue-200 font-medium underline underline-offset-2 cursor-pointer"
+                  className="mt-2 text-[11px] text-blue-400 hover:text-blue-300 font-medium underline cursor-pointer"
                 >
-                  Re-open Command HUD
+                  Click to re-open HUD
                 </button>
               </motion.div>
             )}
           </AnimatePresence>
-        </div>
+        </motion.div>
       </div>
     </section>
   );
