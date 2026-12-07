@@ -1,72 +1,53 @@
 import React from 'react';
-import { motion } from 'framer-motion';
-import { WORKSPACE_INTEGRATIONS } from '../data/content';
-import { Layers } from 'lucide-react';
-
-const CORE_PRIMITIVES = [
-  { name: 'React 19', color: 'bg-sky-400' },
-  { name: 'TypeScript', color: 'bg-blue-600' },
-  { name: 'Tailwind CSS', color: 'bg-cyan-400' },
-  { name: 'Motion Springs', color: 'bg-indigo-500' },
-  { name: 'Vite 6', color: 'bg-purple-500' },
-  { name: 'Local-First Storage', color: 'bg-emerald-500' },
-  { name: 'GPU Compositing', color: 'bg-amber-400' },
-  { name: '60 FPS Pipeline', color: 'bg-rose-500' },
-];
+import { WORKSPACE_INTEGRATIONS, CORE_STACK } from '../data/content';
 
 export const Benchmarks: React.FC = () => {
-  const marqueeItems = [...WORKSPACE_INTEGRATIONS, ...WORKSPACE_INTEGRATIONS, ...WORKSPACE_INTEGRATIONS];
-  const languageItems = [...CORE_PRIMITIVES, ...CORE_PRIMITIVES, ...CORE_PRIMITIVES];
-
   return (
     <section
       id="benchmarks"
-      className="py-20 max-w-6xl mx-auto px-4 text-center border-t border-gray-100 overflow-hidden"
+      className="py-20 sm:py-24 max-w-6xl mx-auto px-4 sm:px-6 border-t border-gray-100"
     >
-      <motion.div
-        initial={{ opacity: 0, y: 25 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-40px" }}
-        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-      >
-        <span className="text-xs font-bold tracking-widest text-[#497EE9] uppercase inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 mb-3">
-          <Layers className="size-3 text-[#497EE9]" />
-          Developer Ecosystem & Stack
-        </span>
-        <h3 className="text-xl sm:text-2xl md:text-3xl font-semibold text-gray-900 mb-6 sm:mb-8 px-2">
-          Built to feel native alongside modern developer tools
-        </h3>
-      </motion.div>
-
-      {/* Row 1: Platforms (Moving Left) */}
-      <div className="relative overflow-hidden w-full py-2">
-        <div className="animate-marquee items-center gap-3 sm:gap-6">
-          {marqueeItems.map((platform, idx) => (
-            <motion.div
-              whileHover={{ scale: 1.08, y: -2 }}
-              key={`${platform.name}-${idx}`}
-              className="flex items-center gap-1.5 sm:gap-2 text-[#3D4150] font-medium text-xs sm:text-sm px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-gray-50 hover:bg-white border border-gray-200/80 shadow-xs shrink-0 cursor-pointer transition-colors"
-            >
-              <span className={`size-2 sm:size-2.5 rounded-full ${platform.color} shadow-xs`}></span>
-              <span>{platform.name}</span>
-            </motion.div>
-          ))}
-        </div>
+      <div className="max-w-2xl mb-10 sm:mb-12">
+        <h2 className="text-2xl sm:text-4xl font-semibold tracking-[-0.025em] text-[#19191D] text-balance">
+          Built to sit naturally alongside modern developer tools
+        </h2>
+        <p className="mt-3 text-base text-[#525B70] leading-relaxed">
+          Interaction patterns inspired by native editors and launchers, implemented on a lean web stack.
+        </p>
       </div>
 
-      {/* Row 2: Languages & ASTs (Moving Right) */}
-      <div className="relative overflow-hidden w-full py-2 mt-2">
-        <div className="animate-marquee-reverse items-center gap-3 sm:gap-6">
-          {languageItems.map((lang, idx) => (
-            <motion.div
-              whileHover={{ scale: 1.08, y: -2 }}
-              key={`${lang.name}-${idx}`}
-              className="flex items-center gap-1.5 sm:gap-2 text-[#475569] font-mono text-[11px] sm:text-xs px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-xl bg-slate-50 hover:bg-white border border-slate-200/70 shadow-xs shrink-0 cursor-pointer transition-colors"
-            >
-              <span className={`size-2 rounded-full ${lang.color}`}></span>
-              <span>{lang.name}</span>
-            </motion.div>
-          ))}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10">
+        {/* Workflow Ecosystem */}
+        <div className="lg:col-span-7">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-[#525B70] mb-4">
+            Familiar Workflows
+          </h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {WORKSPACE_INTEGRATIONS.map((tool) => (
+              <div
+                key={tool.name}
+                className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-[#F8F9FC] border border-gray-200/80"
+              >
+                <span className="font-medium text-sm text-[#19191D]">{tool.name}</span>
+                <span className="text-xs text-[#525B70] text-right">{tool.detail}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Core Stack */}
+        <div className="lg:col-span-5">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-[#525B70] mb-4">
+            Core Stack
+          </h3>
+          <div className="divide-y divide-gray-200/80 rounded-xl border border-gray-200/80 bg-white overflow-hidden">
+            {CORE_STACK.map((item) => (
+              <div key={item.name} className="flex items-center justify-between px-4 py-3 text-sm">
+                <span className="font-mono text-xs font-medium text-[#19191D]">{item.name}</span>
+                <span className="text-xs text-[#525B70]">{item.role}</span>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>

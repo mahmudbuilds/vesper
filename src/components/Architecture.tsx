@@ -1,413 +1,388 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { Cpu, Layers, Command, Sparkles, Lock } from 'lucide-react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { motion, useMotionValue, useTransform } from 'framer-motion';
+import {
+  Cpu,
+  Layers,
+  Command,
+  Check,
+  MoveHorizontal,
+  Terminal,
+  ArrowUp,
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+} from 'lucide-react';
+import { VesperLogo } from './BrandIcons';
 
 export const Architecture: React.FC = () => {
-  // Split View Slider State
-  const [sliderPct, setSliderPct] = useState(50);
+  // Split View Slider driven by MotionValue -> clip-path & transform (zero layout reflow & zero React re-renders during drag)
+  const sliderPct = useMotionValue(50);
+  const [preset, setPreset] = useState<'editor' | 'split' | 'hud'>('split');
   const sliderRef = useRef<HTMLDivElement>(null);
   const isDraggingRef = useRef(false);
 
-  const handleSliderMove = (clientX: number) => {
-    if (!sliderRef.current) return;
-    const rect = sliderRef.current.getBoundingClientRect();
-    const offsetX = Math.max(0, Math.min(clientX - rect.left, rect.width));
-    const pct = (offsetX / rect.width) * 100;
-    setSliderPct(pct);
+  const clipPath = useTransform(sliderPct, (pct) => `inset(0 ${100 - pct}% 0 0)`);
+  const handleLeft = useTransform(sliderPct, (pct) => `${pct}%`);
+
+  const updateSliderFromClientX = useCallback(
+    (clientX: number) => {
+      const container = sliderRef.current;
+      if (!container) return;
+      const rect = container.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const offsetX = Math.max(0, Math.min(clientX - rect.left, rect.width));
+      const pct = (offsetX / rect.width) * 100;
+      sliderPct.set(pct);
+
+      const nextPreset = pct <= 12 ? 'editor' : pct >= 88 ? 'hud' : 'split';
+      setPreset((prev) => (prev === nextPreset ? prev : nextPreset));
+    },
+    [sliderPct]
+  );
+
+  const selectPreset = (nextPct: number, nextPreset: 'editor' | 'split' | 'hud') => {
+    sliderPct.set(nextPct);
+    setPreset(nextPreset);
   };
 
-  const handleMouseDown = (e: React.MouseEvent) => {
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     isDraggingRef.current = true;
-    handleSliderMove(e.clientX);
+    e.currentTarget.setPointerCapture(e.pointerId);
+    updateSliderFromClientX(e.clientX);
   };
 
-  const handleTouchStart = (e: React.TouchEvent) => {
-    isDraggingRef.current = true;
-    if (e.touches.length > 0) handleSliderMove(e.touches[0].clientX);
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isDraggingRef.current) return;
+    updateSliderFromClientX(e.clientX);
   };
 
-  useEffect(() => {
-    const handleGlobalMouseMove = (e: MouseEvent) => {
-      if (!isDraggingRef.current) return;
-      handleSliderMove(e.clientX);
-    };
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isDraggingRef.current) return;
+    isDraggingRef.current = false;
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+  };
 
-    const handleGlobalMouseUp = () => {
-      isDraggingRef.current = false;
-    };
-
-    const handleGlobalTouchMove = (e: TouchEvent) => {
-      if (!isDraggingRef.current || e.touches.length === 0) return;
-      handleSliderMove(e.touches[0].clientX);
-    };
-
-    const handleGlobalTouchEnd = () => {
-      isDraggingRef.current = false;
-    };
-
-    window.addEventListener('mousemove', handleGlobalMouseMove);
-    window.addEventListener('mouseup', handleGlobalMouseUp);
-    window.addEventListener('touchmove', handleGlobalTouchMove);
-    window.addEventListener('touchend', handleGlobalTouchEnd);
-
-    return () => {
-      window.removeEventListener('mousemove', handleGlobalMouseMove);
-      window.removeEventListener('mouseup', handleGlobalMouseUp);
-      window.removeEventListener('touchmove', handleGlobalTouchMove);
-      window.removeEventListener('touchend', handleGlobalTouchEnd);
-    };
-  }, []);
-
-  // Moveable HUD Window Controller State
-  const [hudPos, setHudPos] = useState<{ x: number; y: number }>({ x: 15, y: 25 });
+  // Spatial HUD Controller (GPU translate3d x/y only, scoped keyboard listener)
+  const [hudPos, setHudPos] = useState<{ x: number; y: number }>({ x: 24, y: 34 });
   const [activeKey, setActiveKey] = useState<string | null>(null);
+  const activeKeyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const moveUp = () => setHudPos((p) => ({ ...p, y: Math.max(10, p.y - 12) }));
-  const moveDown = () => setHudPos((p) => ({ ...p, y: Math.min(70, p.y + 12) }));
-  const moveLeft = () => setHudPos((p) => ({ ...p, x: Math.max(5, p.x - 12) }));
-  const moveRight = () => setHudPos((p) => ({ ...p, x: Math.min(45, p.x + 12) }));
+  const flashKey = (key: string) => {
+    setActiveKey(key);
+    if (activeKeyTimerRef.current) clearTimeout(activeKeyTimerRef.current);
+    activeKeyTimerRef.current = setTimeout(() => setActiveKey(null), 150);
+  };
 
-  // Listen to physical arrow keys
   useEffect(() => {
-    const handleArrowKeys = (e: KeyboardEvent) => {
-      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
-        if (e.key === 'ArrowUp') { moveUp(); setActiveKey('up'); }
-        if (e.key === 'ArrowDown') { moveDown(); setActiveKey('down'); }
-        if (e.key === 'ArrowLeft') { moveLeft(); setActiveKey('left'); }
-        if (e.key === 'ArrowRight') { moveRight(); setActiveKey('right'); }
-        setTimeout(() => setActiveKey(null), 180);
-      }
+    return () => {
+      if (activeKeyTimerRef.current) clearTimeout(activeKeyTimerRef.current);
     };
-    window.addEventListener('keydown', handleArrowKeys);
-    return () => window.removeEventListener('keydown', handleArrowKeys);
   }, []);
+
+  const moveUp = () => {
+    setHudPos((p) => ({ ...p, y: Math.max(24, p.y - 16) }));
+    flashKey('up');
+  };
+  const moveDown = () => {
+    setHudPos((p) => ({ ...p, y: Math.min(110, p.y + 16) }));
+    flashKey('down');
+  };
+  const moveLeft = () => {
+    setHudPos((p) => ({ ...p, x: Math.max(10, p.x - 20) }));
+    flashKey('left');
+  };
+  const moveRight = () => {
+    setHudPos((p) => ({ ...p, x: Math.min(115, p.x + 20) }));
+    flashKey('right');
+  };
+
+  const handleSpatialKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      moveUp();
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      moveDown();
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      moveLeft();
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      moveRight();
+    }
+  };
 
   return (
-    <section id="architecture" className="py-24 max-w-6xl mx-auto px-4 sm:px-6 bg-white overflow-hidden">
-      {/* Title & Subtitle */}
-      <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-40px" }}
-        transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-        className="text-center max-w-2xl mx-auto mb-14"
-      >
-        <span className="text-xs font-bold uppercase tracking-wider text-emerald-600 mb-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200">
-          <Lock className="size-3 text-emerald-600" />
-          Performance & Motion Architecture
-        </span>
-        <h2 className="text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-[#19191D] mt-2">
-          Engineered for 60 FPS responsiveness
+    <section id="architecture" className="py-20 sm:py-24 max-w-6xl mx-auto px-4 sm:px-6 bg-white border-t border-gray-100">
+      {/* Heading */}
+      <div className="text-center max-w-2xl mx-auto mb-12 sm:mb-14">
+        <h2 className="text-3xl sm:text-5xl font-semibold tracking-[-0.025em] text-[#19191D] text-balance">
+          Engineered for consistent frame pacing
         </h2>
-        <p className="mt-3 text-base sm:text-lg text-gray-500 font-sans">
-          GPU-composited spring physics, split-view layout comparison, and keyboard-driven spatial controls.
+        <p className="mt-3 text-base sm:text-lg text-[#525B70] font-sans leading-relaxed">
+          Compositor-only transforms, pointer-captured split comparisons, and keyboard-driven spatial placement.
         </p>
-      </motion.div>
+      </div>
 
-      {/* 3 Bento Cards with Slide-in Entrance */}
+      {/* 3 Architecture Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {/* Card 1: GPU Compositor & State Persistence Guarantees */}
-        <motion.div
-          initial={{ opacity: 0, x: -50 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true, margin: "-40px" }}
-          transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
-          className="flex flex-col"
-        >
-          <div className="card-styles p-5 flex flex-col justify-between min-h-[340px] relative overflow-hidden group">
-            {/* Inner Performance Matrix with Laser Scanner */}
-            <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 relative overflow-hidden">
-              {/* Dynamic Laser Scanning Line */}
-              <div className="absolute left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_8px_#10B981] pointer-events-none animate-laser z-10" />
-
-              <div className="flex items-center justify-between pb-3 border-b border-gray-100 relative z-20">
+        {/* Card 1: Rendering & State Guarantees */}
+        <div className="flex flex-col">
+          <div className="card-styles p-5 flex flex-col justify-between min-h-[340px] relative overflow-hidden">
+            <div className="bg-white rounded-xl p-4 border border-black/[0.06] relative">
+              <div className="flex items-center justify-between pb-3 border-b border-gray-100">
                 <span className="text-xs font-semibold text-gray-900">
-                  Frame Budget Checks <span className="text-gray-400 font-normal">(4/4)</span>
+                  Render Pipeline <span className="text-gray-400 font-normal tabular-nums">(4/4)</span>
                 </span>
-                <div className="flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-1 text-[10px] font-medium text-emerald-700">
-                  <Cpu className="size-3.5 text-emerald-500" />
-                  <span>60 FPS Locked</span>
+                <div className="flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700">
+                  <Cpu className="size-3 text-emerald-600" />
+                  <span>Composited</span>
                 </div>
               </div>
 
-              <div className="mt-3 space-y-2.5 text-xs relative z-20">
-                <div className="flex items-center justify-between hover:bg-gray-50 p-1 rounded-md transition-colors">
-                  <div className="flex items-center gap-2">
-                    <span className="size-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span className="font-medium text-gray-800 text-xs">GPU Transform & Opacity</span>
+              <div className="mt-3 space-y-2.5 text-xs">
+                {[
+                  { label: 'Transform & Opacity', tag: 'Zero Reflow' },
+                  { label: 'Spring Damping Physics', tag: 'Motion' },
+                  { label: 'Local Storage Hydration', tag: 'Synchronous' },
+                  { label: 'Reduced Motion Support', tag: 'Native CSS' },
+                ].map((row) => (
+                  <div
+                    key={row.label}
+                    className="flex items-center justify-between py-1 px-1.5 rounded-md hover:bg-gray-50 transition-colors"
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="size-4 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                        <Check className="size-2.5 stroke-[2.5]" />
+                      </span>
+                      <span className="font-medium text-gray-800 text-xs">{row.label}</span>
+                    </div>
+                    <span className="text-gray-500 text-[10px] font-mono">{row.tag}</span>
                   </div>
-                  <span className="text-gray-400 text-[10px]">Zero Reflow</span>
-                </div>
-
-                <div className="flex items-center justify-between hover:bg-gray-50 p-1 rounded-md transition-colors">
-                  <div className="flex items-center gap-2">
-                    <span className="size-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span className="font-medium text-gray-800 text-xs">Spring Damping Physics</span>
-                  </div>
-                  <span className="text-gray-400 text-[10px]">Motion</span>
-                </div>
-
-                <div className="flex items-center justify-between hover:bg-gray-50 p-1 rounded-md transition-colors">
-                  <div className="flex items-center gap-2">
-                    <span className="size-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span className="font-medium text-gray-800 text-xs">Local-First State Sync</span>
-                  </div>
-                  <span className="text-gray-400 text-[10px]">Instant Hydrate</span>
-                </div>
-
-                <div className="flex items-center justify-between hover:bg-gray-50 p-1 rounded-md transition-colors">
-                  <div className="flex items-center gap-2">
-                    <span className="size-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span className="font-medium text-gray-800 text-xs">Zero Layout Shift (CLS)</span>
-                  </div>
-                  <span className="text-gray-400 text-[10px]">Verified</span>
-                </div>
+                ))}
               </div>
             </div>
 
-            {/* Bottom Engine Bar */}
-            <div className="mt-4 rounded-xl bg-gray-100 p-2.5 flex items-center justify-between text-xs text-gray-600 font-sans">
+            <div className="mt-4 rounded-xl bg-white/75 border border-black/[0.06] px-3 py-2.5 flex items-center justify-between text-xs text-gray-700 font-sans">
               <span className="flex items-center gap-2 font-medium">
-                <span className="size-4 rounded-full bg-blue-600 flex items-center justify-center text-white text-[8px]">
-                  ✦
+                <span className="size-5 rounded-md bg-blue-600 flex items-center justify-center text-white">
+                  <VesperLogo className="size-3 fill-current" />
                 </span>
-                Vesper Motion Engine
+                Vesper Compositor
               </span>
               <Layers className="size-4 text-gray-400" />
             </div>
           </div>
 
-          <p className="mt-4 text-sm text-gray-600 leading-relaxed font-sans text-left">
-            <strong className="text-gray-900 font-medium">Hardware-accelerated compositing.</strong> Every
-            transition animates strictly on GPU transform and opacity layers to hold a steady 60 FPS frame budget.
+          <p className="mt-4 text-sm text-[#525B70] leading-relaxed font-sans text-left">
+            <strong className="text-[#19191D] font-semibold">Hardware-accelerated compositing.</strong> Interactive
+            elements animate strictly on transform, opacity, and clip-path layers without triggering main-thread reflows.
           </p>
-        </motion.div>
+        </div>
 
-        {/* Card 2: Interactive Layer Comparison Slider */}
-        <motion.div
-          initial={{ opacity: 0, y: 50, scale: 0.95 }}
-          whileInView={{ opacity: 1, y: 0, scale: 1 }}
-          viewport={{ once: true, margin: "-40px" }}
-          transition={{ duration: 0.75, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-          className="flex flex-col"
-        >
+        {/* Card 2: Interactive Layer Comparison Slider (clip-path GPU drag) */}
+        <div className="flex flex-col">
           <div className="card-styles p-4 flex flex-col justify-between min-h-[340px] relative overflow-hidden">
-            {/* Draggable Container with Before/After Workspace Layer View */}
             <div
               id="slider-container"
               ref={sliderRef}
-              onMouseDown={handleMouseDown}
-              onTouchStart={handleTouchStart}
-              className="relative rounded-xl overflow-hidden h-56 bg-[#181A20] border border-gray-200 select-none cursor-ew-resize group touch-none"
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={handlePointerUp}
+              onPointerCancel={handlePointerUp}
+              className="relative rounded-xl overflow-hidden h-56 bg-[#16171D] border border-black/15 select-none cursor-ew-resize touch-none"
             >
               {/* Base View: Distraction-Free Editor */}
-              <div className="absolute inset-0 w-full h-full p-4 font-mono text-[10px] text-zinc-300 bg-[#16171D]">
-                <div className="text-zinc-500 mb-2 font-sans text-[11px] pb-1 border-b border-white/10 flex items-center justify-between">
-                  <span>Focused Editor Buffer</span>
-                  <span className="text-emerald-400 text-[9px] font-medium">Zero Clutter</span>
+              <div className="absolute inset-0 w-full h-full p-3.5 font-mono text-[10px] text-zinc-300 bg-[#16171D]">
+                <div className="mb-2.5 pb-2 border-b border-white/10 flex items-center justify-between gap-2">
+                  <span className="font-sans text-[11px] text-zinc-400 truncate">lru_cache.py</span>
+                  <span className="px-2 py-0.5 rounded bg-zinc-800 text-zinc-100 text-[9px] font-sans font-medium shrink-0">
+                    Editor Only
+                  </span>
                 </div>
                 <div className="text-purple-400">
                   class <span className="text-yellow-300">LRUCache</span>:
                 </div>
                 <div className="pl-4">
-                  &nbsp;&nbsp;<span className="text-purple-400">def</span>{' '}
+                  <span className="text-purple-400">def</span>{' '}
                   <span className="text-blue-400">__init__</span>(self, capacity):
                 </div>
-                <div className="pl-8">&nbsp;&nbsp;&nbsp;&nbsp;self.cap = capacity</div>
+                <div className="pl-8">self.cap = capacity</div>
                 <div className="pl-4">
-                  &nbsp;&nbsp;<span className="text-purple-400">def</span>{' '}
+                  <span className="text-purple-400">def</span>{' '}
                   <span className="text-blue-400">get</span>(self, key):
                 </div>
                 <div className="pl-8">
-                  &nbsp;&nbsp;&nbsp;&nbsp;
-                  <span className="text-zinc-500"># Active local buffer...</span>
+                  <span className="text-zinc-500"># Active local buffer</span>
                 </div>
               </div>
-              <span className="absolute top-2 right-2 px-2 py-0.5 rounded bg-gray-800 text-white text-[9px] font-sans font-semibold z-10 shadow-sm">
-                Editor Only
-              </span>
 
-              {/* Foreground View: Workspace + Floating Command HUD */}
-              <div
+              {/* Foreground View clipped via GPU clip-path (zero width reflow!) */}
+              <motion.div
                 id="slider-foreground"
-                className="absolute inset-0 overflow-hidden bg-[#16171D]"
-                style={{ width: `${sliderPct}%` }}
+                className="absolute inset-0 bg-[#16171D] pointer-events-none"
+                style={{ clipPath }}
               >
-                <div className="absolute inset-0 w-[200%] h-full p-4 font-mono text-[10px] text-zinc-300">
-                  <div className="text-zinc-500 mb-2 font-sans text-[11px] pb-1 border-b border-white/10">
-                    Workspace + Command HUD
+                <div className="absolute inset-0 w-full h-full p-3.5 font-mono text-[10px] text-zinc-300">
+                  <div className="mb-2.5 pb-2 border-b border-white/10 flex items-center justify-between gap-2">
+                    <span className="px-2 py-0.5 rounded bg-blue-600 text-white text-[9px] font-sans font-medium shrink-0">
+                      Command HUD
+                    </span>
+                    <span className="font-sans text-[10px] text-zinc-400 truncate">Overlay Active</span>
                   </div>
                   <div className="text-purple-400">
                     class <span className="text-yellow-300">LRUCache</span>:
                   </div>
                   <div className="pl-4">
-                    &nbsp;&nbsp;<span className="text-purple-400">def</span>{' '}
+                    <span className="text-purple-400">def</span>{' '}
                     <span className="text-blue-400">__init__</span>(self, capacity):
                   </div>
-                  <div className="pl-8">&nbsp;&nbsp;&nbsp;&nbsp;self.cap = capacity</div>
+                  <div className="pl-8">self.cap = capacity</div>
                   <div className="pl-4">
-                    &nbsp;&nbsp;<span className="text-purple-400">def</span>{' '}
+                    <span className="text-purple-400">def</span>{' '}
                     <span className="text-blue-400">get</span>(self, key):
                   </div>
                   <div className="pl-8">
-                    &nbsp;&nbsp;&nbsp;&nbsp;
-                    <span className="text-zinc-500"># Active local buffer...</span>
+                    <span className="text-zinc-500"># Active local buffer</span>
                   </div>
                 </div>
 
-                {/* Highlight Border Frame */}
-                <div className="absolute inset-1 rounded-xl border-2 border-[#00FF26] pointer-events-none z-20 shadow-[inset_0_0_12px_rgba(0,255,38,0.2)]"></div>
-                <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-gray-800 text-white text-[9px] font-sans font-semibold z-20 shadow-sm">
-                  Command HUD
-                </span>
+                <div className="absolute inset-1 rounded-lg border border-blue-400/45 pointer-events-none z-20" />
 
-                {/* Floating Context Card on Top */}
-                <div className="absolute top-10 left-3 right-3 rounded-xl bg-black/90 p-3 shadow-xl border border-blue-500/40 text-gray-200 text-[10px] font-sans z-10 backdrop-blur-md">
-                  <div className="flex items-center justify-between font-semibold text-blue-400 pb-1 border-b border-white/10">
-                    <span className="flex items-center gap-1">
-                      <Sparkles className="size-3 text-blue-400" /> Command Note
+                {/* Floating Context Card */}
+                <div className="absolute top-12 left-3 right-3 rounded-xl bg-[#101218]/95 p-3 border border-white/15 text-zinc-200 text-[10px] font-sans z-10 shadow-lg">
+                  <div className="flex items-center justify-between font-semibold text-blue-300 pb-1 border-b border-white/10">
+                    <span className="flex items-center gap-1.5">
+                      <Terminal className="size-3 text-blue-400" /> Command Note
                     </span>
-                    <span className="text-[9px] text-emerald-400">O(1) Lookup</span>
+                    <span className="text-[9px] text-emerald-400 font-mono">O(1) Lookup</span>
                   </div>
-                  <p className="mt-1 text-[10px] leading-relaxed text-zinc-300 font-mono">
+                  <p className="mt-1.5 text-[10px] leading-relaxed text-zinc-300 font-mono">
                     Promote node to head on get/put. Evict tail.prev when len &gt; cap and prune map key.
                   </p>
                 </div>
-              </div>
+              </motion.div>
 
-              {/* Divider Line with < > icon handle */}
-              <div
+              {/* Divider Line & Handle */}
+              <motion.div
                 id="slider-handle"
-                className="absolute top-0 bottom-0 -ml-3 z-30 flex items-center justify-center pointer-events-none"
-                style={{ left: `${sliderPct}%` }}
+                className="absolute top-0 bottom-0 -ml-[1px] w-[2px] bg-blue-400/80 z-30 flex items-center justify-center pointer-events-none"
+                style={{ left: handleLeft }}
               >
-                <div className="size-6 rounded-full bg-blue-600 text-white shadow-xl flex items-center justify-center text-[11px] font-bold border-2 border-white animate-pulse">
-                  ↔
+                <div className="size-6 rounded-full bg-blue-600 text-white shadow-md flex items-center justify-center border-2 border-white shrink-0">
+                  <MoveHorizontal className="size-3" />
                 </div>
-              </div>
+              </motion.div>
             </div>
 
-            {/* View Presets Pill Selector */}
-            <div className="mt-3 flex items-center justify-center gap-1 sm:gap-1.5 p-1 rounded-xl bg-gray-100 text-[9px] sm:text-[10px] font-medium">
+            {/* View Presets Selector */}
+            <div className="mt-3 flex items-center justify-center gap-1 p-1 rounded-xl bg-white/75 border border-black/[0.06] text-[10px] font-medium">
               <button
-                onClick={() => setSliderPct(0)}
-                className={`flex-1 py-1 px-1 rounded-lg transition-all cursor-pointer ${sliderPct <= 10 ? 'bg-white shadow-xs font-semibold text-gray-900' : 'text-gray-500 hover:text-gray-800'}`}
+                type="button"
+                onClick={() => selectPreset(0, 'editor')}
+                className={`flex-1 py-1 px-1.5 rounded-lg transition-colors cursor-pointer ${
+                  preset === 'editor' ? 'bg-[#19191D] text-white font-medium' : 'text-gray-600 hover:text-gray-900'
+                }`}
               >
                 Editor Only
               </button>
               <button
-                onClick={() => setSliderPct(50)}
-                className={`flex-1 py-1 px-1 rounded-lg transition-all cursor-pointer ${sliderPct > 10 && sliderPct < 90 ? 'bg-white shadow-xs font-semibold text-gray-900' : 'text-gray-500 hover:text-gray-800'}`}
+                type="button"
+                onClick={() => selectPreset(50, 'split')}
+                className={`flex-1 py-1 px-1.5 rounded-lg transition-colors cursor-pointer ${
+                  preset === 'split' ? 'bg-[#19191D] text-white font-medium' : 'text-gray-600 hover:text-gray-900'
+                }`}
               >
                 Split View
               </button>
               <button
-                onClick={() => setSliderPct(100)}
-                className={`flex-1 py-1 px-1 rounded-lg transition-all cursor-pointer ${sliderPct >= 90 ? 'bg-white shadow-xs font-semibold text-gray-900' : 'text-gray-500 hover:text-gray-800'}`}
+                type="button"
+                onClick={() => selectPreset(100, 'hud')}
+                className={`flex-1 py-1 px-1.5 rounded-lg transition-colors cursor-pointer ${
+                  preset === 'hud' ? 'bg-[#19191D] text-white font-medium' : 'text-gray-600 hover:text-gray-900'
+                }`}
               >
                 Command HUD
               </button>
             </div>
           </div>
 
-          <p className="mt-4 text-sm text-gray-600 leading-relaxed font-sans text-left">
-            <strong className="text-gray-900 font-medium">Instant layer switching.</strong> Toggle between a
-            distraction-free editor buffer and a translucent floating command surface with zero layout jitter.
+          <p className="mt-4 text-sm text-[#525B70] leading-relaxed font-sans text-left">
+            <strong className="text-[#19191D] font-semibold">Instant layer switching.</strong> Drag the divider or pick
+            a preset to compare the focused editor buffer against the floating command overlay.
           </p>
-        </motion.div>
+        </div>
 
-        {/* Card 3: Moveable HUD with Tactile Keyboard Controls */}
-        <motion.div
-          initial={{ opacity: 0, x: 50 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true, margin: "-40px" }}
-          transition={{ duration: 0.75, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-          className="flex flex-col"
-        >
-          <div className="card-styles p-4 flex flex-col justify-between min-h-[340px]">
-            {/* Virtual Desktop Screen */}
-            <div className="relative h-48 rounded-xl overflow-hidden border border-gray-200 shadow-inner bg-gradient-to-br from-[#1c2230] to-[#0f1118]">
-              <div className="absolute top-2 left-2 flex items-center gap-1.5 text-[9px] text-white/50 font-mono">
-                <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span>Keyboard-Driven Spatial Canvas</span>
+        {/* Card 3: Spatial Keyboard Controller (GPU translate3d spring) */}
+        <div className="flex flex-col">
+          <div
+            tabIndex={0}
+            onKeyDown={handleSpatialKeyDown}
+            aria-label="Spatial HUD controller — focus and use arrow keys to move preview panel"
+            className="card-styles p-4 flex flex-col justify-between min-h-[340px] focus:ring-2 focus:ring-blue-500/40 outline-none"
+          >
+            {/* Virtual Canvas */}
+            <div className="relative h-48 rounded-xl overflow-hidden border border-black/15 bg-gradient-to-br from-[#1a202e] to-[#0f1118]">
+              <div className="absolute top-2.5 left-3 flex items-center gap-1.5 text-[10px] text-white/55 font-mono">
+                <span>Spatial Canvas · Focus & use arrows</span>
               </div>
 
-              {/* Moveable Floating Panel */}
-              <div
+              {/* GPU-translated Floating Panel */}
+              <motion.div
                 id="hud-mover-box"
-                className="absolute w-44 rounded-xl bg-black/75 backdrop-blur-md border border-blue-400/30 p-2.5 text-white text-[9px] shadow-2xl transition-all duration-300 ease-out"
-                style={{ top: `${hudPos.y}px`, left: `${hudPos.x}%` }}
+                animate={{ x: hudPos.x, y: hudPos.y }}
+                transition={{ type: 'spring', stiffness: 420, damping: 30, mass: 0.7 }}
+                className="absolute top-0 left-0 w-44 rounded-xl bg-[#13151d]/95 border border-blue-400/35 p-2.5 text-white text-[10px] shadow-xl"
               >
-                <div className="flex items-center gap-1 font-semibold text-[9px] text-blue-300 mb-1">
-                  <Sparkles className="size-3 text-blue-400" />
-                  <span>Vesper Command HUD</span>
+                <div className="flex items-center gap-1.5 font-medium text-[10px] text-blue-300 mb-1.5">
+                  <VesperLogo className="size-3 fill-blue-400" />
+                  <span>Command HUD</span>
                 </div>
-                <div className="h-1.5 w-full bg-blue-400/50 rounded-full mb-1"></div>
-                <div className="h-1.5 w-3/4 bg-white/40 rounded-full"></div>
-              </div>
+                <div className="h-1.5 w-full bg-blue-400/45 rounded-full mb-1.5" />
+                <div className="h-1.5 w-3/4 bg-white/30 rounded-full" />
+              </motion.div>
             </div>
 
             {/* Tactile Keyboard Controller Tray */}
-            <div className="mt-3 p-1.5 sm:p-2 rounded-xl bg-[linear-gradient(180deg,#EEEFF1_30.83%,#E3E4E9_100%)] shadow-sm border border-gray-200 flex flex-wrap sm:flex-nowrap items-center justify-between gap-1.5">
-              <div className="relative flex h-7 sm:h-8 px-2 sm:px-3 items-center gap-1 sm:gap-1.5 rounded-md border border-gray-300 bg-white shadow-xs text-xs font-semibold text-gray-700 shrink-0">
+            <div className="mt-3 p-2 rounded-xl bg-white/80 border border-black/[0.07] flex flex-wrap sm:flex-nowrap items-center justify-between gap-1.5">
+              <div className="flex h-8 px-2.5 items-center gap-1.5 rounded-md border border-gray-300 bg-white text-xs font-medium text-gray-700 shrink-0">
                 <Command className="size-3 text-gray-700" />
-                <span className="text-[9px] sm:text-[10px]">arrow keys</span>
+                <span className="text-[10px]">arrow keys</span>
               </div>
-              <span className="text-gray-400 font-bold text-xs hidden min-[360px]:inline">+</span>
               <div className="flex items-center gap-1 shrink-0">
-                <motion.button
-                  whileTap={{ scale: 0.88, y: 2 }}
-                  id="move-up"
-                  onClick={moveUp}
-                  className={`size-7 sm:size-8 flex items-center justify-center rounded-md border border-gray-300 shadow-xs text-xs font-bold text-gray-700 transition-all cursor-pointer keycap-tactile ${
-                    activeKey === 'up' ? 'bg-blue-100 text-blue-600 border-blue-400 scale-95' : 'bg-white hover:bg-gray-50'
-                  }`}
-                  title="Move HUD Up"
-                >
-                  ↑
-                </motion.button>
-                <motion.button
-                  whileTap={{ scale: 0.88, y: 2 }}
-                  id="move-down"
-                  onClick={moveDown}
-                  className={`size-7 sm:size-8 flex items-center justify-center rounded-md border border-gray-300 shadow-xs text-xs font-bold text-gray-700 transition-all cursor-pointer keycap-tactile ${
-                    activeKey === 'down' ? 'bg-blue-100 text-blue-600 border-blue-400 scale-95' : 'bg-white hover:bg-gray-50'
-                  }`}
-                  title="Move HUD Down"
-                >
-                  ↓
-                </motion.button>
-                <motion.button
-                  whileTap={{ scale: 0.88, y: 2 }}
-                  id="move-left"
-                  onClick={moveLeft}
-                  className={`size-7 sm:size-8 flex items-center justify-center rounded-md border border-gray-300 shadow-xs text-xs font-bold text-gray-700 transition-all cursor-pointer keycap-tactile ${
-                    activeKey === 'left' ? 'bg-blue-100 text-blue-600 border-blue-400 scale-95' : 'bg-white hover:bg-gray-50'
-                  }`}
-                  title="Move HUD Left"
-                >
-                  ←
-                </motion.button>
-                <motion.button
-                  whileTap={{ scale: 0.88, y: 2 }}
-                  id="move-right"
-                  onClick={moveRight}
-                  className={`size-7 sm:size-8 flex items-center justify-center rounded-md border border-gray-300 shadow-xs text-xs font-bold text-gray-700 transition-all cursor-pointer keycap-tactile ${
-                    activeKey === 'right' ? 'bg-blue-100 text-blue-600 border-blue-400 scale-95' : 'bg-white hover:bg-gray-50'
-                  }`}
-                  title="Move HUD Right"
-                >
-                  →
-                </motion.button>
+                {[
+                  { id: 'move-up', key: 'up', Icon: ArrowUp, label: 'Move HUD Up', action: moveUp },
+                  { id: 'move-down', key: 'down', Icon: ArrowDown, label: 'Move HUD Down', action: moveDown },
+                  { id: 'move-left', key: 'left', Icon: ArrowLeft, label: 'Move HUD Left', action: moveLeft },
+                  { id: 'move-right', key: 'right', Icon: ArrowRight, label: 'Move HUD Right', action: moveRight },
+                ].map(({ id, key, Icon, label, action }) => (
+                  <button
+                    type="button"
+                    key={id}
+                    id={id}
+                    onClick={action}
+                    aria-label={label}
+                    title={label}
+                    className={`size-8 flex items-center justify-center rounded-md border cursor-pointer keycap-tactile ${
+                      activeKey === key
+                        ? 'bg-blue-50 text-blue-700 border-blue-400 translate-y-[1px]'
+                        : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50'
+                    }`}
+                  >
+                    <Icon className="size-3.5 stroke-[2]" />
+                  </button>
+                ))}
               </div>
             </div>
           </div>
 
-          <p className="mt-4 text-sm text-gray-600 leading-relaxed font-sans text-left">
-            <strong className="text-gray-900 font-medium">Keyboard-first spatial control.</strong> Reposition
-            floating panels anywhere on your canvas using arrow keys with smooth spring-interpolated coordinates.
+          <p className="mt-4 text-sm text-[#525B70] leading-relaxed font-sans text-left">
+            <strong className="text-[#19191D] font-semibold">Keyboard-first spatial control.</strong> Focus this card or
+            click the keys to reposition the floating panel with spring-interpolated transforms.
           </p>
-        </motion.div>
+        </div>
       </div>
     </section>
   );
